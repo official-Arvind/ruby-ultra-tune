@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Ruby Ultra Tune v3.0 Stable</title>
+<style>
+:root{
+  --bg:#090b10;--card:#121621;--card2:#181e2c;--border:#232b3d;
+  --accent:#ff2e55;--accent2:#ff5c7c;--green:#00e676;--amber:#ffab00;
+  --text:#eef2ff;--muted:#8b95ad;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);padding:16px 14px 36px;line-height:1.4}
+.hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.hdr h1{font-size:20px;font-weight:800;letter-spacing:-.3px}
+.hdr h1 span{color:var(--accent)}
+.sub{font-size:12px;color:var(--muted);margin-top:2px}
+.btn-icon{background:var(--card2);border:1px solid var(--border);color:var(--text);width:38px;height:38px;border-radius:12px;font-size:18px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.chip{font-size:11px;font-weight:600;padding:5px 10px;border-radius:999px;background:var(--card);border:1px solid var(--border);color:var(--muted);display:inline-flex;align-items:center;gap:6px}
+.chip.ok{border-color:rgba(0,230,118,.35);color:var(--green);background:rgba(0,230,118,.08)}
+.chip.warn{border-color:rgba(255,171,0,.35);color:var(--amber);background:rgba(255,171,0,.08)}
+.dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px;margin-bottom:12px}
+.ctitle{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin-bottom:10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat{background:var(--card2);border-radius:12px;padding:10px 12px}
+.sv{font-size:17px;font-weight:800;font-variant-numeric:tabular-nums}
+.sv.green{color:var(--green)}.sv.amber{color:var(--amber)}
+.sl{font-size:11px;color:var(--muted);margin-top:2px}
+.row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)}
+.row:last-child{border-bottom:none;padding-bottom:2px}
+.row:first-of-type{padding-top:2px}
+.rl{font-size:14px;font-weight:600}
+.rd{font-size:11px;color:var(--muted);margin-top:2px;max-width:230px}
+.tog{width:46px;height:26px;border-radius:999px;background:#2a3347;position:relative;cursor:pointer;transition:.2s;flex-shrink:0}
+.tog::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}
+.tog.on{background:var(--accent)}
+.tog.on::after{transform:translateX(20px)}
+.segs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.seg{background:var(--card2);border:1px solid var(--border);color:var(--muted);border-radius:10px;padding:9px 6px;font-size:12px;font-weight:700;text-align:center;cursor:pointer}
+.seg.active{background:rgba(255,46,85,.15);border-color:var(--accent);color:var(--text)}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn{background:var(--card2);border:1px solid var(--border);color:var(--text);border-radius:12px;padding:11px 10px;font-size:12px;font-weight:700;cursor:pointer;text-align:center}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.log{background:#06080c;border:1px solid var(--border);border-radius:10px;padding:10px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:#b8c4e0;max-height:210px;overflow:auto;white-space:pre-wrap;word-break:break-all}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#1c2436;border:1px solid var(--border);color:var(--text);padding:9px 14px;border-radius:999px;font-size:12px;font-weight:600;opacity:0;pointer-events:none;transition:.2s;z-index:99}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="hdr">
+  <div>
+    <h1><span>Ruby</span> Ultra Tune <small style="font-size:12px;color:var(--muted)">v3.0 Stable</small></h1>
+    <div class="sub">MT6877 Dimensity 1080 • Zero-Daemon Native WebUI</div>
+  </div>
+  <button class="btn-icon" onclick="refreshAll()" title="Refresh">↻</button>
+</div>
+
+<div class="chips">
+  <div class="chip" id="chipTempLock"><span class="dot"></span>Thermal Lock</div>
+  <div class="chip" id="chipThermald"><span class="dot"></span>mi_thermald</div>
+  <div class="chip" id="chipPpm"><span class="dot"></span>PPM Boost</div>
+  <div class="chip" id="chipFpsgo"><span class="dot"></span>FPSGO</div>
+</div>
+
+<div class="card">
+  <div class="ctitle">Live Hardware Telemetry</div>
+  <div class="grid">
+    <div class="stat"><div class="sv green" id="sA55">--</div><div class="sl">Little A55 (0–5)</div></div>
+    <div class="stat"><div class="sv green" id="sA78">--</div><div class="sl">Big A78 (6–7)</div></div>
+    <div class="stat"><div class="sv" id="sGPU">--</div><div class="sl">Mali-G68 GPU</div></div>
+    <div class="stat"><div class="sv amber" id="sTemp">--</div><div class="sl">CPU / Battery Temp</div></div>
+    <div class="stat"><div class="sv" id="sRAM">--</div><div class="sl">Available RAM</div></div>
+    <div class="stat"><div class="sv" id="sSched">--</div><div class="sl">Schedutil Up / Down</div></div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="ctitle">Smoothness Profile (Zero Static Floors)</div>
+  <div class="segs">
+    <div class="seg" id="prof_battery" onclick="setProfile('battery')">Battery</div>
+    <div class="seg" id="prof_balanced" onclick="setProfile('balanced')">Balanced</div>
+    <div class="seg" id="prof_snappy" onclick="setProfile('snappy')">Snappy</div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="ctitle">Live Controls (Persisted on Boot)</div>
+  <div class="row">
+    <div>
+      <div class="rl">Flashlight &amp; Hotspot Lock</div>
+      <div class="rd">Immutable temp_state=0 (keeps mi_thermald alive for safe charging)</div>
+    </div>
+    <div class="tog" id="togThermalLock" onclick="toggleThermalLock()"></div>
+  </div>
+  <div class="row">
+    <div>
+      <div class="rl">FPSGO Frame Rescue</div>
+      <div class="rd">Boosts only when a 120Hz frame threatens its 8.33ms deadline</div>
+    </div>
+    <div class="tog" id="togFpsgo" onclick="toggleFpsgo()"></div>
+  </div>
+  <div class="row">
+    <div>
+      <div class="rl">GED Smart GPU Boost</div>
+      <div class="rd">385 MHz cool idle floor, faster dynamic ramp under UI load</div>
+    </div>
+    <div class="tog" id="togGed" onclick="toggleGed()"></div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="ctitle">Quick Actions</div>
+  <div class="actions">
+    <button class="btn primary" onclick="reapplyService()">⚡ Re-Apply Tune</button>
+    <button class="btn" onclick="compileCoreApps()">🚀 AOT Core Apps</button>
+  </div>
+</div>
+
+<div class="card">
+  <div class="ctitle">Boot Verification Log (/data/adb/tune/boot_verify.log)</div>
+  <div class="log" id="logBox">Loading...</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const MODDIR = "/data/adb/modules/ruby_ultra_tune";
+const CONF = "/data/adb/tune/webui.conf";
+let pollTimer = null;
+let state = { profile: "balanced", thermal_lock: 1, fpsgo: 1, ged: 1 };
+
+function showToast(msg) {
+  const api = window.ksu || window.apatch;
+  if (api && typeof api.toast === "function") {
+    try { api.toast(msg); } catch (e) {}
+  }
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(window._t);
+  window._t = setTimeout(() => el.classList.remove("show"), 2200);
+}
+
+// Universal APatch / KernelSU WebUI exec bridge (supports callback & promise APIs)
+function exec(cmd) {
+  return new Promise((resolve) => {
+    const api = window.ksu || window.apatch;
+    if (!api || typeof api.exec !== "function") {
+      resolve({ errno: -1, stdout: "", stderr: "No KSU/APatch WebUI bridge" });
+      return;
+    }
+    const cbName = "__rut_cb_" + Date.now() + "_" + Math.floor(Math.random() * 1e6);
+    let settled = false;
+    window[cbName] = (errno, stdout, stderr) => {
+      if (settled) return;
+      settled = true;
+      delete window[cbName];
+      resolve({ errno: Number(errno) || 0, stdout: String(stdout || ""), stderr: String(stderr || "") });
+    };
+    try {
+      const ret = api.exec(cmd, "{}", cbName);
+      if (ret && typeof ret.then === "function") {
+        ret.then((r) => {
+          if (settled) return;
+          settled = true;
+          delete window[cbName];
+          if (r && typeof r === "object") resolve({ errno: r.errno || 0, stdout: String(r.stdout || ""), stderr: String(r.stderr || "") });
+          else resolve({ errno: 0, stdout: String(r || ""), stderr: "" });
+        }).catch((e) => {
+          if (settled) return;
+          settled = true;
+          delete window[cbName];
+          resolve({ errno: -1, stdout: "", stderr: String(e) });
+        });
+      } else if (typeof ret === "string") {
+        settled = true;
+        delete window[cbName];
+        resolve({ errno: 0, stdout: ret, stderr: "" });
+      }
+    } catch (e) {
+      try {
+        const ret2 = api.exec(cmd);
+        Promise.resolve(ret2).then((r) => {
+          if (settled) return;
+          settled = true;
+          delete window[cbName];
+          if (r && typeof r === "object") resolve({ errno: r.errno || 0, stdout: String(r.stdout || ""), stderr: String(r.stderr || "") });
+          else resolve({ errno: 0, stdout: String(r || ""), stderr: "" });
+        });
+      } catch (e2) {
+        delete window[cbName];
+        resolve({ errno: -1, stdout: "", stderr: String(e2) });
+      }
+    }
+  });
+}
+
+async function saveConf() {
+  const cmd = `mkdir -p /data/adb/tune; printf "PROFILE=%s\\nTHERMAL_LOCK=%s\\nFPSGO_RESCUE=%s\\nGED_SMART=%s\\n" "${state.profile}" "${state.thermal_lock}" "${state.fpsgo}" "${state.ged}" > ${CONF}`;
+  await exec(cmd);
+}
+
+function updateUI() {
+  ["battery", "balanced", "snappy"].forEach((p) => {
+    document.getElementById("prof_" + p).classList.toggle("active", state.profile === p);
+  });
+  document.getElementById("togThermalLock").classList.toggle("on", state.thermal_lock === 1);
+  document.getElementById("togFpsgo").classList.toggle("on", state.fpsgo === 1);
+  document.getElementById("togGed").classList.toggle("on", state.ged === 1);
+}
+
+async function refreshAll() {
+  clearTimeout(pollTimer);
+  const cmd = [
+    "a55=$(cat /sys/devices/system/cpu/cpufreq/policy0/scaling_cur_freq 2>/dev/null)",
+    "a78=$(cat /sys/devices/system/cpu/cpufreq/policy6/scaling_cur_freq 2>/dev/null)",
+    "gpu=$(cat /sys/kernel/ged/hal/current_freqency 2>/dev/null | awk '{print $2}')",
+    "ct=$(cat /sys/class/thermal/thermal_zone4/temp 2>/dev/null)",
+    "bt=$(cat /sys/class/thermal/thermal_zone0/temp 2>/dev/null)",
+    "ram=$(awk '/MemAvailable/{print int($2/1024)}' /proc/meminfo 2>/dev/null)",
+    "up=$(cat /sys/devices/system/cpu/cpufreq/schedutil/up_rate_limit_us 2>/dev/null)",
+    "dn=$(cat /sys/devices/system/cpu/cpufreq/schedutil/down_rate_limit_us 2>/dev/null)",
+    "ts=$(cat /sys/class/thermal/thermal_message/temp_state 2>/dev/null)",
+    "tsm=$(mount | grep -c thermal_message/temp_state)",
+    "th=$(getprop init.svc.mi_thermald 2>/dev/null)",
+    "ppm=$(grep -c 'PPM_POLICY_SYS_BOOST: enabled' /proc/ppm/policy_status 2>/dev/null)",
+    "fr=$(cat /sys/kernel/fpsgo/fbt/ultra_rescue 2>/dev/null)",
+    "gs=$(cat /sys/module/ged/parameters/ged_smart_boost 2>/dev/null)",
+    "prof=$(grep '^PROFILE=' /data/adb/tune/webui.conf 2>/dev/null | cut -d= -f2)",
+    "echo \"$a55|$a78|$gpu|$ct|$bt|$ram|$up|$dn|$ts|$tsm|$th|$ppm|$fr|$gs|$prof\""
+  ].join("; ");
+
+  const res = await exec(cmd);
+  const parts = res.stdout.trim().split("|");
+  if (parts.length >= 14) {
+    const [a55, a78, gpu, ct, bt, ram, up, dn, ts, tsm, th, ppm, fr, gs, prof] = parts;
+    if (a55) document.getElementById("sA55").textContent = Math.round(Number(a55) / 1000) + " MHz";
+    if (a78) document.getElementById("sA78").textContent = Math.round(Number(a78) / 1000) + " MHz";
+    if (gpu) document.getElementById("sGPU").textContent = Math.round(Number(gpu) / 1000) + " MHz";
+    if (ct && bt) document.getElementById("sTemp").textContent = Math.round(Number(ct) / 1000) + "°C / " + Math.round(Number(bt) / 1000) + "°C";
+    if (ram) document.getElementById("sRAM").textContent = ram + " MB";
+    if (up && dn) document.getElementById("sSched").textContent = (Number(up) / 1000).toFixed(1) + "ms / " + Math.round(Number(dn) / 1000) + "ms";
+
+    const locked = tsm === "1" && ts === "0";
+    state.thermal_lock = locked ? 1 : 0;
+    state.fpsgo = fr === "1" ? 1 : 0;
+    state.ged = gs === "1" ? 1 : 0;
+    if (prof === "battery" || prof === "balanced" || prof === "snappy") state.profile = prof;
+
+    setChip("chipTempLock", locked, locked ? "Lock: 0 (Immutable)" : "Lock: Off");
+    setChip("chipThermald", th === "running", "mi_thermald: " + (th || "?"));
+    setChip("chipPpm", ppm === "1", ppm === "1" ? "PPM Boost: ON" : "PPM Boost: OFF");
+    setChip("chipFpsgo", fr === "1", fr === "1" ? "FPSGO: Rescue ON" : "FPSGO: Default");
+    updateUI();
+  }
+
+  const logRes = await exec("tail -n 35 /data/adb/tune/boot_verify.log 2>/dev/null || echo 'No boot log yet'");
+  document.getElementById("logBox").textContent = logRes.stdout.trim() || "No boot log yet";
+
+  pollTimer = setTimeout(refreshAll, 3000);
+}
+
+function setChip(id, ok, text) {
+  const el = document.getElementById(id);
+  el.className = "chip " + (ok ? "ok" : "warn");
+  el.innerHTML = `<span class="dot"></span>${text}`;
+}
+
+async function setProfile(p) {
+  state.profile = p;
+  let up = 1000, dn = 20000, thr = 65;
+  if (p === "battery") { up = 2000; dn = 10000; thr = 75; }
+  else if (p === "snappy") { up = 500; dn = 25000; thr = 55; }
+  await exec(`echo ${up} > /sys/devices/system/cpu/cpufreq/schedutil/up_rate_limit_us; echo ${dn} > /sys/devices/system/cpu/cpufreq/schedutil/down_rate_limit_us; echo ${thr} > /sys/module/ged/parameters/g_fb_dvfs_threshold`);
+  await saveConf();
+  updateUI();
+  showToast("Profile set to " + p.toUpperCase());
+  refreshAll();
+}
+
+async function toggleThermalLock() {
+  state.thermal_lock = state.thermal_lock ? 0 : 1;
+  if (state.thermal_lock) {
+    await exec("ZERO=/data/adb/tune/zero_temp_state; mkdir -p /data/adb/tune; if ! mount | grep -q thermal_message/temp_state; then chattr -i $ZERO 2>/dev/null; echo 0 > $ZERO; chmod 444 $ZERO; chattr +i $ZERO 2>/dev/null; mount --bind $ZERO /sys/class/thermal/thermal_message/temp_state; fi");
+    showToast("Flashlight & Hotspot lock ON");
+  } else {
+    await exec("umount /sys/class/thermal/thermal_message/temp_state 2>/dev/null; chattr -i /data/adb/tune/zero_temp_state 2>/dev/null");
+    showToast("Thermal lock OFF (stock behavior)");
+  }
+  await saveConf();
+  updateUI();
+  refreshAll();
+}
+
+async function toggleFpsgo() {
+  state.fpsgo = state.fpsgo ? 0 : 1;
+  const v = state.fpsgo;
+  const low = v ? 0 : 1;
+  await exec(`echo ${v} > /sys/kernel/fpsgo/fbt/boost_ta; echo ${v} > /sys/kernel/fpsgo/fbt/ultra_rescue; echo ${low} > /sys/kernel/fpsgo/fstb/adopt_low_fps; echo ${v} > /sys/kernel/fpsgo/fstb/margin_mode_gpu`);
+  await saveConf();
+  updateUI();
+  showToast("FPSGO Frame Rescue " + (v ? "ON" : "OFF"));
+  refreshAll();
+}
+
+async function toggleGed() {
+  state.ged = state.ged ? 0 : 1;
+  const v = state.ged;
+  const thr = v ? 65 : 80;
+  await exec(`echo 0 > /sys/module/ged/parameters/gpu_cust_boost_freq; echo ${v} > /sys/module/ged/parameters/ged_smart_boost; echo ${thr} > /sys/module/ged/parameters/g_fb_dvfs_threshold`);
+  await saveConf();
+  updateUI();
+  showToast("GED Smart GPU Boost " + (v ? "ON" : "OFF"));
+  refreshAll();
+}
+
+async function reapplyService() {
+  showToast("Re-applying service.sh...");
+  await exec(`sh ${MODDIR}/service.sh`);
+  showToast("Tune re-applied!");
+  refreshAll();
+}
+
+async function compileCoreApps() {
+  showToast("Compiling Launcher, SystemUI & Gallery (AOT speed)...");
+  await exec("cmd package compile -m speed com.miui.home com.android.systemui com.miui.gallery");
+  showToast("Core system apps compiled to AOT speed!");
+}
+
+refreshAll();
+</script>
+</body>
+</html>

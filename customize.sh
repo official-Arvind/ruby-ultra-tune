@@ -16,6 +16,7 @@ ui_print ""
 
 set_perm_recursive "$MODPATH" 0 0 0755 0644
 set_perm "$MODPATH/service.sh" 0 0 0755
+set_perm_recursive "$MODPATH/webroot" 0 0 0755 0644
 
 ui_print "  [OK] Installation complete! Reboot to apply."
 ui_print ""

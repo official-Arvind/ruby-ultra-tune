@@ -165,4 +165,28 @@ settings put global animator_duration_scale 0.8 2>/dev/null
 setprop persist.sys.fflag.override.settings_enable_monitor_phantom_procs false 2>/dev/null
 setprop persist.dalvik.vm.dex2oat-threads 4 2>/dev/null
 
+
+# Apply persisted WebUI overrides if present
+if [ -f /data/adb/tune/webui.conf ]; then
+    . /data/adb/tune/webui.conf
+    case "$PROFILE" in
+        battery)  w /sys/devices/system/cpu/cpufreq/schedutil/up_rate_limit_us 2000; w /sys/devices/system/cpu/cpufreq/schedutil/down_rate_limit_us 10000; w /sys/module/ged/parameters/g_fb_dvfs_threshold 75 ;;
+        snappy)   w /sys/devices/system/cpu/cpufreq/schedutil/up_rate_limit_us 500;  w /sys/devices/system/cpu/cpufreq/schedutil/down_rate_limit_us 25000; w /sys/module/ged/parameters/g_fb_dvfs_threshold 55 ;;
+    esac
+    if [ "$THERMAL_LOCK" = "0" ]; then
+        umount /sys/class/thermal/thermal_message/temp_state 2>/dev/null
+        chattr -i /data/adb/tune/zero_temp_state 2>/dev/null
+    fi
+    if [ "$FPSGO_RESCUE" = "0" ]; then
+        w /sys/kernel/fpsgo/fbt/boost_ta 0
+        w /sys/kernel/fpsgo/fbt/ultra_rescue 0
+        w /sys/kernel/fpsgo/fstb/adopt_low_fps 1
+        w /sys/kernel/fpsgo/fstb/margin_mode_gpu 0
+    fi
+    if [ "$GED_SMART" = "0" ]; then
+        w /sys/module/ged/parameters/ged_smart_boost 0
+        w /sys/module/ged/parameters/g_fb_dvfs_threshold 80
+    fi
+fi
+
 exit 0
