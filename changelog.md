@@ -1,5 +1,5 @@
-### v3.0
-- Auto Game Mode daemon with background app freezing
-- Built-in WebGUI for APatch/KernelSU
-- Flagship Performance Engine rewritten (GPU 950MHz lock on gaming)
-- Notifications on Game Mode activation
+### v3.0 Stable
+- **Removed Game Mode daemon, WebUI & 15s/30s watchdogs:** Zero background polling, zero idle wakeups, dramatically cooler idle & better battery life.
+- **Immutable Flashlight & Hotspot Thermal Lock:** Locks `/sys/class/thermal/thermal_message/temp_state` to `0` using `chattr +i` + bind mount (blocks even root writes while keeping `mi_thermald` running for safe battery/charging thermals) + sets `miui_hotspot_auto_off=0`.
+- **Fixed F2FS / `installd` Full-Phone Freeze:** Restored safe F2FS checkpointing (`cp_interval=200`, `min_fsync_blocks=20`), read-first UFS `deadline` tuning (`read_expire=150`, `fifo_batch=4`), trickle dirty writeback (`dirty_ratio=10`), and pinned `dex2oat` to little cores `0-5` (`4` threads, `256m` heap) + enabled `usap_pool_enabled=true` in `system.prop`.
+- **Smooth Demand-Driven 120Hz Scaling:** Re-enabled `PPM_POLICY_SYS_BOOST` (`9 1`) & `PPM_POLICY_THERMAL` (`4 1`), enabled `FPSGO` frame-deadline rescue (`boost_ta=1`, `ultra_rescue=1`, `adopt_low_fps=0`, `margin_mode_gpu=1`), released GED GPU floor (`gpu_cust_boost_freq=0` -> 385 MHz idle) with `ged_smart_boost=1` & `g_fb_dvfs_threshold=65`, and tuned `schedutil` (`1000/20000 us`) + `/vendor/etc/powerscntbl.xml` scroll/install hints.

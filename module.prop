@@ -1,7 +1,7 @@
 id=ruby_ultra_tune
 name=Ruby Ultra Tune
-version=v3.0
-versionCode=30
+version=v3.0 Stable
+versionCode=31
 author=Arvind Ji
-description=Flagship performance engine with Auto Game Mode, GPU tuning, network optimization, touch IRQ affinity, and WebGUI for Redmi Note 12 Pro 5G (MT6877).
+description=Zero-daemon smooth demand-driven 120Hz engine, F2FS/installd deadlock fix, immutable flashlight & hotspot thermal lock, and cool idle battery tuning for Redmi Note 12 Pro 5G (MT6877).
 updateJson=https://raw.githubusercontent.com/official-Arvind/ruby-ultra-tune/main/update.json

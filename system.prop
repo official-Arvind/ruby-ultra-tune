@@ -1,2 +1,8 @@
-# Ruby Ultra Tune v3.0 — System Properties
-# No display properties injected (causes GPU OOM and DRM pipeline corruption)
+# Ruby Ultra Tune v4.1 — ART / Installd Deadlock Prevention & Fast App Launch
+# (Zero display/DRM properties — prevents GPU OOM and pipeline corruption)
+dalvik.vm.dex2oat-threads=4
+persist.dalvik.vm.dex2oat-threads=4
+dalvik.vm.bg-dex2oat-threads=2
+dalvik.vm.dex2oat-cpu-set=0,1,2,3,4,5
+dalvik.vm.dex2oat-Xmx=256m
+dalvik.vm.usap_pool_enabled=true

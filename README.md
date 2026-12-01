@@ -1,59 +1,11 @@
-**WARNING ⚠️ ⚠️ ⚠️**
-## This should be used solely for testing purposes as this module is fully in testing phase it may have many bugs and may drain excessive battery, so no guarantee of working + No risk for phone brocking / battery degrading / catching fire etc .
+# Ruby Ultra Tune — v3.0 Stable
 
+Zero-daemon, demand-driven 120Hz smoothness engine, F2FS/installd freeze fix, and immutable flashlight & hotspot thermal control for **Xiaomi Redmi Note 12 Pro 5G (`ruby` / MT6877 Dimensity 1080 / HyperOS 2.0)**.
 
-# Ruby Ultra Tune
+## Highlights
+- **Unbreakable Flashlight & Hotspot Control:** Locks `/sys/class/thermal/thermal_message/temp_state` to `0` via `chattr +i` immutable bind mount so `PowerKeeper` never kills your flashlight or hotspot, while `mi_thermald` stays running for safe charging & hardware thermal protection.
+- **Zero-Jitter 120Hz Without Battery Drain:** Zero static CPU/GPU frequency floors, zero background daemons. Uses MediaTek `PPM_POLICY_SYS_BOOST`, `FPSGO` frame-deadline rescue, `GED` dynamic GPU scaling (385 MHz cool idle -> 950 MHz on load), progressive `schedutil` (`1ms / 20ms`), and a systemless `/vendor/etc/powerscntbl.xml` scroll-boost overlay.
+- **Play Store Install + Gallery Freeze Fix:** Eliminates `walk_component` F2FS D-state deadlocks by isolating `dex2oat` to little cores `0-5` (`256m` heap), tuning F2FS checkpoints & dirty writeback, prioritizing UFS reads over background writes, and enabling `usap_pool_enabled=true`.
 
-Flagship performance engine for **Redmi Note 12 Pro 5G** (ruby/rubypro) — MediaTek Dimensity 1080 (MT6877).
-
-## Features
-
-### Performance Engine
-- **Thermal bypass** — Disables mi_thermald and MTK PPM thermal/power throttling
-- **CPU tuning** — Schedutil instant ramp-up with 40ms hold, scheduler latency optimization
-- **GPU tuning** — MTK GED boost floor at 509 MHz, smart boost, responsive DVFS threshold
-- **Network stack** — TCP Fast Open, anti-bufferbloat, zero slow-start-after-idle
-- **I/O optimization** — F2FS idle GC, batched writes, UFS deadline scheduler tuning
-- **Memory tuning** — Aggressive ZRAM compaction, optimized dirty page writeback
-- **Multitasking** — Expanded cpusets, phantom process killer disabled, EAS uclamp boost
-- **Background watchdog** — Re-applies tunables every 10s to fight MTK PowerHAL resets
-
-### Auto Game Mode    : ❌ DROPPED FOR FEW RELEASES CUZ IT CREATED MORE PROBLEMS AND ITS TOO COMPLEX TO PROPERLY OPTIMISE , PLANNING TO RE-MAKE THIS MODE AFTER FEW RELEASES ( AFTER MAKING EXISTING FEATURES FULLY STABLE ) . ....
-- Detects game launches automatically via activity monitoring
-- Kills non-essential background apps to free RAM
-- Boosts GPU to 890 MHz and CPU scheduling priority to maximum
-- Restricts background processes to efficiency cores only
-- Drops caches and compacts ZRAM before game starts
-- Restores normal profile when you exit the game
-- Configurable via built-in WebGUI 
-
-### WebGUI
-- Dark Material You themed interface
-- Accessible from APatch/KernelSU module manager
-- Select games from your installed app list with icons
-- Set "Do Not Kill" apps that stay alive during Game Mode
-- Live system status: CPU/GPU frequencies, RAM, display Hz
-- Quick actions: force Game Mode on/off
-- Real-time daemon log viewer
-
-## Requirements
-- Redmi Note 12 Pro 5G (ruby/rubypro)
-- APatch or KernelSU
-- Android 14 (HyperOS 2.0)
-
-## Installation
-1. Download the latest release zip
-2. Open APatch → Modules → Install from storage
-3. Select the zip file
-4. Reboot
-
-Config is preserved across updates.
-
-## WebGUI Access
-After installation, open APatch → Modules → Ruby Ultra Tune → tap the **WebUI** button.
-
-## Author
-**Arvind Ji**
-
-## License
-MIT
+## Verification Log
+After reboot, check `/data/adb/tune/boot_verify.log` — every tuned node logs `OK`, `FAIL`, or `MISS` explicitly.
