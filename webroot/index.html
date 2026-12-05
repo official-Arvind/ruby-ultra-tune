@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Ruby Ultra Tune v3.0 Stable</title>
+<title>Ruby Ultra Tune v3.0.1</title>
 <style>
 :root{
   --bg:#090b10;--card:#121621;--card2:#181e2c;--border:#232b3d;
@@ -52,7 +52,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;b
 <body>
 <div class="hdr">
   <div>
-    <h1><span>Ruby</span> Ultra Tune <small style="font-size:12px;color:var(--muted)">v3.0 Stable</small></h1>
+    <h1><span>Ruby</span> Ultra Tune <small style="font-size:12px;color:var(--muted)">v3.0.1</small></h1>
     <div class="sub">MT6877 Dimensity 1080 • Zero-Daemon Native WebUI</div>
   </div>
   <button class="btn-icon" onclick="refreshAll()" title="Refresh">↻</button>
@@ -115,7 +115,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;b
   <div class="ctitle">Quick Actions</div>
   <div class="actions">
     <button class="btn primary" onclick="reapplyService()">⚡ Re-Apply Tune</button>
-    <button class="btn" onclick="compileCoreApps()">🚀 AOT Core Apps</button>
+    <button class="btn" onclick="compileCoreApps()">🚀 Safe AOT Apps</button>
   </div>
 </div>
 
@@ -325,9 +325,9 @@ async function reapplyService() {
 }
 
 async function compileCoreApps() {
-  showToast("Compiling Launcher, SystemUI & Gallery (AOT speed)...");
-  await exec("cmd package compile -m speed com.miui.home com.android.systemui com.miui.gallery");
-  showToast("Core system apps compiled to AOT speed!");
+  showToast("Running Safe AOT (skipping Xposed/hooked/system apps)...");
+  await exec("sh ${MODDIR}/scripts/safe_aot.sh");
+  showToast("Safe AOT complete!");
 }
 
 refreshAll();
