@@ -1,6 +1,6 @@
 #!/system/bin/sh
 # ==============================================================================
-# Ruby Ultra Tune v4.1 — Smooth Demand-Driven Engine + F2FS Deadlock Fix
+# Ruby Ultra Tune v3.0 Stable — Smooth Demand-Driven Engine + F2FS Deadlock Fix
 # Device: Redmi Note 12 Pro 5G (ruby / MT6877 / Linux 4.19 / HyperOS 2.0)
 # ==============================================================================
 MODDIR=${0%/*}
@@ -12,7 +12,7 @@ while [ "$(getprop sys.boot_completed)" != "1" ]; do
 done
 sleep 5
 
-echo "=== Ruby Ultra Tune v4.1 boot apply: $(date) ===" > "$LOG"
+echo "=== Ruby Ultra Tune v3.0 Stable boot apply: $(date) ===" > "$LOG"
 
 w() {
     local path="$1"
@@ -110,9 +110,8 @@ w /sys/module/ged/parameters/ged_smart_boost 1
 w /sys/module/ged/parameters/g_fb_dvfs_threshold 65
 
 # ==============================================================================
-# 6. F2FS / UFS / VM — PREVENT PLAY STORE INSTALL + GALLERY D-STATE DEADLOCK
+# 6. F2FS / UFS / VM — PREVENT DEADLOCK & KSWAPD0 ZRAM THRASHING
 # ==============================================================================
-# Prioritize foreground reads (Gallery/UI) over background installd writes
 for s in /sys/block/sd*/queue/scheduler; do
     [ -f "$s" ] && w "$s" deadline
 done
@@ -128,8 +127,6 @@ for q in /sys/block/dm-*/queue/read_ahead_kb; do
     [ -f "$q" ] && w "$q" 128
 done
 
-# Safe F2FS checkpointing (cp_interval=200 & min_fsync_blocks=20 prevent
-# checkpoint storms & walk_component D-state freezes during APK installs)
 for f in /sys/fs/f2fs/dm-*; do
     if [ -d "$f" ]; then
         w "$f/iostat_enable" 0
@@ -139,19 +136,19 @@ for f in /sys/fs/f2fs/dm-*; do
     fi
 done
 
-# Tighter dirty writeback prevents 1GB+ flush stalls during Play Store installs
-w /proc/sys/vm/swappiness 100
-w /proc/sys/vm/vfs_cache_pressure 50
+# Balanced VM watermarks: prevents kswapd0 ZRAM thrashing while keeping dirty flushes smooth
+w /proc/sys/vm/swappiness 80
+w /proc/sys/vm/vfs_cache_pressure 70
 w /proc/sys/vm/dirty_background_ratio 3
 w /proc/sys/vm/dirty_ratio 10
 w /proc/sys/vm/dirty_writeback_centisecs 200
 w /proc/sys/vm/dirty_expire_centisecs 500
-w /proc/sys/vm/watermark_scale_factor 120
+w /proc/sys/vm/watermark_scale_factor 50
 w /proc/sys/vm/stat_interval 10
 w /proc/sys/vm/page-cluster 0
 
 # ==============================================================================
-# 7. NETWORK, UI & MULTITASKING (ZERO BATTERY COST)
+# 7. NETWORK, UI, DEX2OAT & LOGD SILENCING (ZERO BATTERY COST)
 # ==============================================================================
 w /proc/sys/net/ipv4/tcp_slow_start_after_idle 0
 w /proc/sys/net/ipv4/tcp_fastopen 3
@@ -163,14 +160,26 @@ settings put global transition_animation_scale 0.8 2>/dev/null
 settings put global animator_duration_scale 0.8 2>/dev/null
 /system/bin/device_config put activity_manager max_phantom_processes 2147483647 2>/dev/null
 setprop persist.sys.fflag.override.settings_enable_monitor_phantom_procs false 2>/dev/null
-setprop persist.dalvik.vm.dex2oat-threads 4 2>/dev/null
 
+# Enforce dex2oat thread caps AFTER Xiaomi system_perf_init finishes
+RP=""
+for b in /data/adb/ap/bin/resetprop /data/adb/ksu/bin/resetprop /data/adb/magisk/resetprop; do
+    [ -x "$b" ] && RP="$b" && break
+done
+if [ -n "$RP" ]; then
+    "$RP" dalvik.vm.dex2oat-threads 4 2>/dev/null
+    "$RP" dalvik.vm.bg-dex2oat-threads 2 2>/dev/null
+    "$RP" log.tag.gralloc4 S 2>/dev/null
+    "$RP" log.tag.VibratorManagerServiceImpl S 2>/dev/null
+    "$RP" log.tag.MBrainLocalService S 2>/dev/null
+    echo "OK   resetprop dex2oat-threads=4 bg=2 + logd silencers" >> "$LOG"
+fi
 
 # Apply persisted WebUI overrides if present
 if [ -f /data/adb/tune/webui.conf ]; then
     . /data/adb/tune/webui.conf
     case "$PROFILE" in
-        battery)  w /sys/devices/system/cpu/cpufreq/schedutil/up_rate_limit_us 2000; w /sys/devices/system/cpu/cpufreq/schedutil/down_rate_limit_us 10000; w /sys/module/ged/parameters/g_fb_dvfs_threshold 75 ;;
+        battery)  w /sys/devices/system/cpu/cpufreq/schedutil/up_rate_limit_us 1000; w /sys/devices/system/cpu/cpufreq/schedutil/down_rate_limit_us 10000; w /sys/module/ged/parameters/g_fb_dvfs_threshold 70 ;;
         snappy)   w /sys/devices/system/cpu/cpufreq/schedutil/up_rate_limit_us 500;  w /sys/devices/system/cpu/cpufreq/schedutil/down_rate_limit_us 25000; w /sys/module/ged/parameters/g_fb_dvfs_threshold 55 ;;
     esac
     if [ "$THERMAL_LOCK" = "0" ]; then

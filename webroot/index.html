@@ -272,7 +272,7 @@ function setChip(id, ok, text) {
 async function setProfile(p) {
   state.profile = p;
   let up = 1000, dn = 20000, thr = 65;
-  if (p === "battery") { up = 2000; dn = 10000; thr = 75; }
+  if (p === "battery") { up = 1000; dn = 10000; thr = 70; }
   else if (p === "snappy") { up = 500; dn = 25000; thr = 55; }
   await exec(`echo ${up} > /sys/devices/system/cpu/cpufreq/schedutil/up_rate_limit_us; echo ${dn} > /sys/devices/system/cpu/cpufreq/schedutil/down_rate_limit_us; echo ${thr} > /sys/module/ged/parameters/g_fb_dvfs_threshold`);
   await saveConf();

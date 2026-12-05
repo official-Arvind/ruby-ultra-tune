@@ -1,8 +1,13 @@
-# Ruby Ultra Tune v4.1 — ART / Installd Deadlock Prevention & Fast App Launch
+# Ruby Ultra Tune v3.0 Stable — ART / Installd Deadlock Fix & Logd Silencing
 # (Zero display/DRM properties — prevents GPU OOM and pipeline corruption)
 dalvik.vm.dex2oat-threads=4
 persist.dalvik.vm.dex2oat-threads=4
 dalvik.vm.bg-dex2oat-threads=2
+system_perf_init.dex2oat-threads=4
+system_perf_init.bg-dex2oat-threads=2
 dalvik.vm.dex2oat-cpu-set=0,1,2,3,4,5
 dalvik.vm.dex2oat-Xmx=256m
 dalvik.vm.usap_pool_enabled=true
+log.tag.gralloc4=S
+log.tag.VibratorManagerServiceImpl=S
+log.tag.MBrainLocalService=S
