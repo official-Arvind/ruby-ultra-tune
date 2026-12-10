@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Ruby Ultra Tune v3.0.1</title>
+<title>Ruby Ultra Tune v3.0.2</title>
 <style>
 :root{
   --bg:#090b10;--card:#121621;--card2:#181e2c;--border:#232b3d;
@@ -52,7 +52,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;b
 <body>
 <div class="hdr">
   <div>
-    <h1><span>Ruby</span> Ultra Tune <small style="font-size:12px;color:var(--muted)">v3.0.1</small></h1>
+    <h1><span>Ruby</span> Ultra Tune <small style="font-size:12px;color:var(--muted)">v3.0.2</small></h1>
     <div class="sub">MT6877 Dimensity 1080 • Zero-Daemon Native WebUI</div>
   </div>
   <button class="btn-icon" onclick="refreshAll()" title="Refresh">↻</button>
@@ -271,10 +271,10 @@ function setChip(id, ok, text) {
 
 async function setProfile(p) {
   state.profile = p;
-  let up = 1000, dn = 20000, thr = 65;
-  if (p === "battery") { up = 1000; dn = 10000; thr = 70; }
+  let up = 1000, dn = 18000, thr = 62;
+  if (p === "battery") { up = 1000; dn = 14000; thr = 68; }
   else if (p === "snappy") { up = 500; dn = 25000; thr = 55; }
-  await exec(`echo ${up} > /sys/devices/system/cpu/cpufreq/schedutil/up_rate_limit_us; echo ${dn} > /sys/devices/system/cpu/cpufreq/schedutil/down_rate_limit_us; echo ${thr} > /sys/module/ged/parameters/g_fb_dvfs_threshold`);
+  await exec(`chmod 660 /sys/devices/system/cpu/cpufreq/schedutil/up_rate_limit_us /sys/devices/system/cpu/cpufreq/schedutil/down_rate_limit_us; echo ${up} > /sys/devices/system/cpu/cpufreq/schedutil/up_rate_limit_us; echo ${dn} > /sys/devices/system/cpu/cpufreq/schedutil/down_rate_limit_us; chmod 444 /sys/devices/system/cpu/cpufreq/schedutil/up_rate_limit_us /sys/devices/system/cpu/cpufreq/schedutil/down_rate_limit_us; echo ${thr} > /sys/module/ged/parameters/g_fb_dvfs_threshold`);
   await saveConf();
   updateUI();
   showToast("Profile set to " + p.toUpperCase());
@@ -326,7 +326,7 @@ async function reapplyService() {
 
 async function compileCoreApps() {
   showToast("Running Safe AOT (skipping Xposed/hooked/system apps)...");
-  await exec("sh ${MODDIR}/scripts/safe_aot.sh");
+  await exec(`sh ${MODDIR}/scripts/safe_aot.sh`);
   showToast("Safe AOT complete!");
 }
 

@@ -1,6 +1,6 @@
 #!/system/bin/sh
 # ==============================================================================
-# Ruby Ultra Tune v3.0 Stable — Smooth Demand-Driven Engine + F2FS Deadlock Fix
+# Ruby Ultra Tune v3.0.2 Stable — Smooth Demand-Driven Engine + F2FS & Reclaim Fix
 # Device: Redmi Note 12 Pro 5G (ruby / MT6877 / Linux 4.19 / HyperOS 2.0)
 # ==============================================================================
 MODDIR=${0%/*}
@@ -12,7 +12,7 @@ while [ "$(getprop sys.boot_completed)" != "1" ]; do
 done
 sleep 5
 
-echo "=== Ruby Ultra Tune v3.0 Stable boot apply: $(date) ===" > "$LOG"
+echo "=== Ruby Ultra Tune v3.0.2 Stable boot apply: $(date) ===" > "$LOG"
 
 w() {
     local path="$1"
@@ -26,6 +26,19 @@ w() {
     else
         echo "MISS $path" >> "$LOG"
     fi
+}
+
+# Helper to write & lock schedutil rate limits against perfmgr zero-resets
+set_schedutil() {
+    local up="$1"
+    local dn="$2"
+    local UP_P="/sys/devices/system/cpu/cpufreq/schedutil/up_rate_limit_us"
+    local DN_P="/sys/devices/system/cpu/cpufreq/schedutil/down_rate_limit_us"
+    chmod 660 "$UP_P" "$DN_P" 2>/dev/null
+    w "$UP_P" "$up"
+    w "$DN_P" "$dn"
+    chmod 444 "$UP_P" "$DN_P" 2>/dev/null
+    echo "OK   schedutil locked (0444): up=$up down=$dn" >> "$LOG"
 }
 
 # ==============================================================================
@@ -55,11 +68,10 @@ w /proc/ppm/policy_status "4 1"
 w /proc/ppm/policy_status "9 1"
 
 # ==============================================================================
-# 3. CPU, EAS & SCHEDUTIL — SMOOTH PROGRESSIVE SCALING (NO SPIKES, COOL IDLE)
+# 3. CPU, EAS & SCHEDUTIL — SMOOTH PROGRESSIVE SCALING (LOCKED AGAINST PERFMGR)
 # ==============================================================================
-# 1ms smooth ramp, 20ms smooth decay (~2.4 frames at 120Hz; prevents clock sawtooth)
-w /sys/devices/system/cpu/cpufreq/schedutil/up_rate_limit_us 1000
-w /sys/devices/system/cpu/cpufreq/schedutil/down_rate_limit_us 20000
+# 1ms ramp, 18ms smooth decay (~2.16 frames at 120Hz; prevents clock sawtooth)
+set_schedutil 1000 18000
 
 w /proc/sys/kernel/sched_energy_aware 1
 w /proc/sys/kernel/sched_child_runs_first 0
@@ -100,17 +112,17 @@ w /sys/kernel/fpsgo/fbt/ultra_rescue 1
 w /sys/kernel/fpsgo/fstb/adopt_low_fps 0
 w /sys/kernel/fpsgo/fstb/margin_mode_gpu 1
 
-# 0 = release custom boost floor down to OPP 37 (385 MHz / 239 mW idle)
+# 0 = release custom boost floor down to OPP 37 (385 MHz / 264 mW idle)
 w /sys/module/ged/parameters/gpu_cust_boost_freq 0
 w /sys/module/ged/parameters/gpu_cust_upbound_freq 950000
 w /sys/module/ged/parameters/ged_boost_enable 1
 w /sys/module/ged/parameters/enable_gpu_boost 1
 w /sys/module/ged/parameters/gpu_dvfs_enable 1
 w /sys/module/ged/parameters/ged_smart_boost 1
-w /sys/module/ged/parameters/g_fb_dvfs_threshold 65
+w /sys/module/ged/parameters/g_fb_dvfs_threshold 62
 
 # ==============================================================================
-# 6. F2FS / UFS / VM — PREVENT DEADLOCK & KSWAPD0 ZRAM THRASHING
+# 6. F2FS / UFS / VM — PREVENT DEADLOCK, URGENT-GC STALLS & DIRECT RECLAIM
 # ==============================================================================
 for s in /sys/block/sd*/queue/scheduler; do
     [ -f "$s" ] && w "$s" deadline
@@ -133,17 +145,20 @@ for f in /sys/fs/f2fs/dm-*; do
         w "$f/cp_interval" 200
         w "$f/min_fsync_blocks" 20
         w "$f/gc_idle" 1
+        w "$f/gc_urgent_sleep_time" 250
+        w "$f/max_victim_search" 1024
     fi
 done
 
-# Balanced VM watermarks: prevents kswapd0 ZRAM thrashing while keeping dirty flushes smooth
+# Async kswapd0 runway (~69 MB watermark gap + 64 MB extra_free) to prevent allocstall UI freezes
 w /proc/sys/vm/swappiness 80
 w /proc/sys/vm/vfs_cache_pressure 70
 w /proc/sys/vm/dirty_background_ratio 3
 w /proc/sys/vm/dirty_ratio 10
 w /proc/sys/vm/dirty_writeback_centisecs 200
 w /proc/sys/vm/dirty_expire_centisecs 500
-w /proc/sys/vm/watermark_scale_factor 50
+w /proc/sys/vm/watermark_scale_factor 125
+w /proc/sys/vm/extra_free_kbytes 65536
 w /proc/sys/vm/stat_interval 10
 w /proc/sys/vm/page-cluster 0
 
@@ -179,8 +194,9 @@ fi
 if [ -f /data/adb/tune/webui.conf ]; then
     . /data/adb/tune/webui.conf
     case "$PROFILE" in
-        battery)  w /sys/devices/system/cpu/cpufreq/schedutil/up_rate_limit_us 1000; w /sys/devices/system/cpu/cpufreq/schedutil/down_rate_limit_us 10000; w /sys/module/ged/parameters/g_fb_dvfs_threshold 70 ;;
-        snappy)   w /sys/devices/system/cpu/cpufreq/schedutil/up_rate_limit_us 500;  w /sys/devices/system/cpu/cpufreq/schedutil/down_rate_limit_us 25000; w /sys/module/ged/parameters/g_fb_dvfs_threshold 55 ;;
+        battery)  set_schedutil 1000 14000; w /sys/module/ged/parameters/g_fb_dvfs_threshold 68 ;;
+        balanced) set_schedutil 1000 18000; w /sys/module/ged/parameters/g_fb_dvfs_threshold 62 ;;
+        snappy)   set_schedutil 500 25000;  w /sys/module/ged/parameters/g_fb_dvfs_threshold 55 ;;
     esac
     if [ "$THERMAL_LOCK" = "0" ]; then
         umount /sys/class/thermal/thermal_message/temp_state 2>/dev/null
