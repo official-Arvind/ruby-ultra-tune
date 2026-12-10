@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/KernelSU-Modules/tools/main/schemas/module.schema.json
+schemaVersion: 1
+id: ruby_ultra_tune
+name: Ruby Ultra Tune
+summary: Zero-daemon 120Hz scheduler, PowerHAL, VM/F2FS, and thermal tuning module with WebUI for Redmi Note 12 Pro 5G (ruby / MT6877).
+description: README.md
+license: MIT
+homepage: https://github.com/official-Arvind/ruby-ultra-tune
+support: https://github.com/official-Arvind/ruby-ultra-tune/issues
+tags: [performance, mediatek, mt6877, xiaomi, hyperos, thermal, webui]
+metamodule: false
+
+authors:
+  - name: Arvind Ji
+    url: https://github.com/official-Arvind
