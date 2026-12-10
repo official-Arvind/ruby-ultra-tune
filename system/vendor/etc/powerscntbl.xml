@@ -92,15 +92,15 @@
         <data cmd="PERF_RES_POWERHAL_SCREEN_OFF_STATE" param1="1"></data>
     </scenario>
     <scenario powerhint="MTKPOWER_HINT_AUDIO_POWER_SPK">
-        <data cmd="PERF_RES_CPUFREQ_MIN_CLUSTER_0" param1="1200000"></data>
+        <data cmd="PERF_RES_CPUFREQ_MIN_CLUSTER_0" param1="740000"></data>
         <data cmd="PERF_RES_POWERHAL_SCREEN_OFF_STATE" param1="1"></data>
     </scenario>
     <scenario powerhint="MTKPOWER_HINT_AUDIO_POWER_HEADPHONE">
-        <data cmd="PERF_RES_CPUFREQ_MIN_CLUSTER_0" param1="1200000"></data>
+        <data cmd="PERF_RES_CPUFREQ_MIN_CLUSTER_0" param1="740000"></data>
         <data cmd="PERF_RES_POWERHAL_SCREEN_OFF_STATE" param1="1"></data>
     </scenario>
     <scenario powerhint="MTKPOWER_HINT_AUDIO_POWER_USB_AUDIO">
-        <data cmd="PERF_RES_CPUFREQ_MIN_CLUSTER_0" param1="1200000"></data>
+        <data cmd="PERF_RES_CPUFREQ_MIN_CLUSTER_0" param1="740000"></data>
         <data cmd="PERF_RES_POWERHAL_SCREEN_OFF_STATE" param1="1"></data>
     </scenario>
     <scenario powerhint="MTKPOWER_HINT_AUDIO_LATENCY_UL">

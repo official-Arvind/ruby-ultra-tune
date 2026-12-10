@@ -1,6 +1,6 @@
 #!/system/bin/sh
 # ==============================================================================
-# Ruby Ultra Tune v3.0.2 Stable — Smooth Demand-Driven Engine + F2FS & Reclaim Fix
+# Ruby Ultra Tune v3.1.0 — Zero-Lag 120Hz + Maximum-Efficiency Battery Engine
 # Device: Redmi Note 12 Pro 5G (ruby / MT6877 / Linux 4.19 / HyperOS 2.0)
 # ==============================================================================
 MODDIR=${0%/*}
@@ -12,7 +12,7 @@ while [ "$(getprop sys.boot_completed)" != "1" ]; do
 done
 sleep 5
 
-echo "=== Ruby Ultra Tune v3.0.2 Stable boot apply: $(date) ===" > "$LOG"
+echo "=== Ruby Ultra Tune v3.1.0 boot apply: $(date) ===" > "$LOG"
 
 w() {
     local path="$1"
@@ -28,17 +28,22 @@ w() {
     fi
 }
 
-# Helper to write & lock schedutil rate limits against perfmgr zero-resets
+# Write & lock schedutil rate limits AFTER disabling FPSGO kernel-space down_throttle override
 set_schedutil() {
     local up="$1"
     local dn="$2"
+    local up_ns=$((up * 1000))
+    local dn_ns=$((dn * 1000))
     local UP_P="/sys/devices/system/cpu/cpufreq/schedutil/up_rate_limit_us"
     local DN_P="/sys/devices/system/cpu/cpufreq/schedutil/down_rate_limit_us"
+    w /sys/kernel/fpsgo/fbt/enable_switch_down_throttle 0
+    w /proc/perfmgr/boost_ctrl/eas_ctrl/debug_schedplus_up_throttle "$up_ns"
+    w /proc/perfmgr/boost_ctrl/eas_ctrl/debug_schedplus_down_throttle "$dn_ns"
     chmod 660 "$UP_P" "$DN_P" 2>/dev/null
     w "$UP_P" "$up"
     w "$DN_P" "$dn"
     chmod 444 "$UP_P" "$DN_P" 2>/dev/null
-    echo "OK   schedutil locked (0444): up=$up down=$dn" >> "$LOG"
+    echo "OK   schedutil kernel-locked (debug_schedplus + 0444): up=$up down=$dn" >> "$LOG"
 }
 
 # ==============================================================================
@@ -68,9 +73,9 @@ w /proc/ppm/policy_status "4 1"
 w /proc/ppm/policy_status "9 1"
 
 # ==============================================================================
-# 3. CPU, EAS & SCHEDUTIL — SMOOTH PROGRESSIVE SCALING (LOCKED AGAINST PERFMGR)
+# 3. CPU, EAS & SCHEDUTIL — ZERO-SAWTOOTH 120Hz SCALING
 # ==============================================================================
-# 1ms ramp, 18ms smooth decay (~2.16 frames at 120Hz; prevents clock sawtooth)
+# Balanced default: 1ms instant ramp, 18ms decay (2.16 frames @ 120Hz)
 set_schedutil 1000 18000
 
 w /proc/sys/kernel/sched_energy_aware 1
@@ -104,11 +109,12 @@ fi
 w /proc/perfmgr/syslimiter/syslimiter_force_disable 1
 
 # ==============================================================================
-# 5. FPSGO & GED GPU — FRAME-DEADLINE RESCUE + COOL 385 MHz IDLE FLOOR
+# 5. FPSGO & GED GPU — FRAME-DEADLINE RESCUE + LIGHT-LOAD POWER SAVING
 # ==============================================================================
 w /sys/kernel/fpsgo/common/fpsgo_enable 1
 w /sys/kernel/fpsgo/fbt/boost_ta 1
 w /sys/kernel/fpsgo/fbt/ultra_rescue 1
+w /sys/kernel/fpsgo/fbt/light_loading_policy 20
 w /sys/kernel/fpsgo/fstb/adopt_low_fps 0
 w /sys/kernel/fpsgo/fstb/margin_mode_gpu 1
 
@@ -122,7 +128,7 @@ w /sys/module/ged/parameters/ged_smart_boost 1
 w /sys/module/ged/parameters/g_fb_dvfs_threshold 62
 
 # ==============================================================================
-# 6. F2FS / UFS / VM — PREVENT DEADLOCK, URGENT-GC STALLS & DIRECT RECLAIM
+# 6. F2FS / UFS / VM — 6GB-CALIBRATED WATERMARKS (ZERO KSWAPD0 SPIN LOOP)
 # ==============================================================================
 for s in /sys/block/sd*/queue/scheduler; do
     [ -f "$s" ] && w "$s" deadline
@@ -150,20 +156,37 @@ for f in /sys/fs/f2fs/dm-*; do
     fi
 done
 
-# Async kswapd0 runway (~69 MB watermark gap + 64 MB extra_free) to prevent allocstall UI freezes
-w /proc/sys/vm/swappiness 80
-w /proc/sys/vm/vfs_cache_pressure 70
+# Calibrated for 5.53 GB usable RAM + 4 GB LZ4 ZRAM:
+# watermark_scale_factor=40 (~22MB async runway) + extra_free_kbytes=24576 (24MB atomic reserve)
+# Keeps Normal zone well above low watermark, stops kswapd0 infinite spin, cuts ZRAM churn.
+w /proc/sys/vm/swappiness 60
+w /proc/sys/vm/vfs_cache_pressure 100
 w /proc/sys/vm/dirty_background_ratio 3
 w /proc/sys/vm/dirty_ratio 10
 w /proc/sys/vm/dirty_writeback_centisecs 200
 w /proc/sys/vm/dirty_expire_centisecs 500
-w /proc/sys/vm/watermark_scale_factor 125
-w /proc/sys/vm/extra_free_kbytes 65536
-w /proc/sys/vm/stat_interval 10
+w /proc/sys/vm/watermark_scale_factor 40
+w /proc/sys/vm/extra_free_kbytes 24576
+w /proc/sys/vm/stat_interval 15
 w /proc/sys/vm/page-cluster 0
 
 # ==============================================================================
-# 7. NETWORK, UI, DEX2OAT & LOGD SILENCING (ZERO BATTERY COST)
+# 7. BATTERY VAMPIRE KILLERS — CGROUP2 FREEZER, DEEP DOZE & IDLE SCAN OFF
+# ==============================================================================
+# Freeze cached background apps via kernel cgroup2 freezer (0% bg CPU, <1ms unfreeze)
+settings put global cached_apps_freezer enabled 2>/dev/null
+/system/bin/device_config put activity_manager_native_boot use_freezer true 2>/dev/null
+
+# Stop 24/7 hidden WiFi & BLE scanning when WiFi/BT are turned off
+settings put global wifi_scan_always_enabled 0 2>/dev/null
+settings put global ble_scan_always_enabled 0 2>/dev/null
+
+# Faster Light Doze (1m) & Deep Doze (5m) without 30m motion-sensor stall (FCM/calls/whitelisted apps unaffected)
+settings put global device_idle_constants "light_after_inactive_to=60000,light_pre_idle_to=60000,light_idle_to=300000,inactive_to=300000,sensing_to=0,locating_to=0,location_accuracy=20.0,motion_inactive_to=300000,idle_after_inactive_to=0,idle_pending_to=60000,max_idle_pending_to=120000,idle_to=1800000,max_idle_to=21600000" 2>/dev/null
+echo "OK   freezer=enabled wifi/ble_always_scan=0 deep_doze=5m" >> "$LOG"
+
+# ==============================================================================
+# 8. NETWORK, UI, DEX2OAT & LOGD SILENCING (ZERO BATTERY COST)
 # ==============================================================================
 w /proc/sys/net/ipv4/tcp_slow_start_after_idle 0
 w /proc/sys/net/ipv4/tcp_fastopen 3
@@ -176,7 +199,6 @@ settings put global animator_duration_scale 0.8 2>/dev/null
 /system/bin/device_config put activity_manager max_phantom_processes 2147483647 2>/dev/null
 setprop persist.sys.fflag.override.settings_enable_monitor_phantom_procs false 2>/dev/null
 
-# Enforce dex2oat thread caps AFTER Xiaomi system_perf_init finishes
 RP=""
 for b in /data/adb/ap/bin/resetprop /data/adb/ksu/bin/resetprop /data/adb/magisk/resetprop; do
     [ -x "$b" ] && RP="$b" && break
@@ -190,13 +212,32 @@ if [ -n "$RP" ]; then
     echo "OK   resetprop dex2oat-threads=4 bg=2 + logd silencers" >> "$LOG"
 fi
 
-# Apply persisted WebUI overrides if present
+# ==============================================================================
+# 9. APPLY PERSISTED WEBUI OVERRIDES
+# ==============================================================================
 if [ -f /data/adb/tune/webui.conf ]; then
     . /data/adb/tune/webui.conf
     case "$PROFILE" in
-        battery)  set_schedutil 1000 14000; w /sys/module/ged/parameters/g_fb_dvfs_threshold 68 ;;
-        balanced) set_schedutil 1000 18000; w /sys/module/ged/parameters/g_fb_dvfs_threshold 62 ;;
-        snappy)   set_schedutil 500 25000;  w /sys/module/ged/parameters/g_fb_dvfs_threshold 55 ;;
+        battery)
+            # 1ms instant ramp, 12ms decay (1.44 frames @ 120Hz = zero frame-gap drops)
+            set_schedutil 1000 12000
+            w /proc/ppm/policy/hard_userlimit_max_cpu_freq "0 1800000"
+            w /sys/module/ged/parameters/g_fb_dvfs_threshold 70
+            w /sys/kernel/fpsgo/fbt/light_loading_policy 35
+            echo "OK   battery A55 PPM hard ceiling locked: 1800000 kHz" >> "$LOG"
+            ;;
+        balanced)
+            set_schedutil 1000 18000
+            w /proc/ppm/policy/hard_userlimit_max_cpu_freq "0 -1"
+            w /sys/module/ged/parameters/g_fb_dvfs_threshold 62
+            w /sys/kernel/fpsgo/fbt/light_loading_policy 20
+            ;;
+        snappy)
+            set_schedutil 500 25000
+            w /proc/ppm/policy/hard_userlimit_max_cpu_freq "0 -1"
+            w /sys/module/ged/parameters/g_fb_dvfs_threshold 55
+            w /sys/kernel/fpsgo/fbt/light_loading_policy 0
+            ;;
     esac
     if [ "$THERMAL_LOCK" = "0" ]; then
         umount /sys/class/thermal/thermal_message/temp_state 2>/dev/null

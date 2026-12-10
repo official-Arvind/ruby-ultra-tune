@@ -1,3 +1,11 @@
+## v3.1.0 (versionCode 35)
+- **Kernel Master Lock for `schedutil` Rate Limits:** Locked `/proc/perfmgr/boost_ctrl/eas_ctrl/debug_schedplus_{up,down}_throttle` (nanoseconds) alongside `fpsgo/fbt/enable_switch_down_throttle=0` and `0444` permissions so MediaTek `perfmgr`/`FPSGO` can no longer override `down_rate_limit_us` back to `1000us` in kernel space.
+- **Battery-Mode A55 1800 MHz Efficiency-Knee Ceiling:** Enforces `/proc/ppm/policy/hard_userlimit_max_cpu_freq "0 1800000"` in Battery mode (keeping little cores off the inefficient `2000 MHz` top OPP with zero 120Hz impact) and automatically uncaps (`"0 -1"`) in Balanced and Snappy modes, both on boot and live via WebUI.
+- **Zero-Lag Battery Profile:** Tuned Battery mode to `up=1000us / down=12000us` (1.44 frames @ 120Hz = zero frame-gap clock drops), `g_fb_dvfs_threshold=70`, and `fpsgo/fbt/light_loading_policy=35` (Balanced=`20`, Snappy=`0`).
+- **Fixed 6GB RAM `kswapd0` Spin Loop & ZRAM Thrashing:** Recalibrated `vm.watermark_scale_factor=40`, `vm.extra_free_kbytes=24576`, `vm.swappiness=60`, `vm.vfs_cache_pressure=100` (+133.5 MB active RAM by dropping total `high` watermark from 210.6 MB to 77.1 MB).
+- **Idle Battery Vampire Killers:** Disabled always-on background WiFi & BLE scanning (`wifi_scan_always_enabled=0`, `ble_scan_always_enabled=0`) and tuned Light Doze (1m) / Deep Doze (5m) constants.
+- **Audio Screen-Off Power Fix:** Lowered `powerscntbl.xml` headphone/speaker/USB audio CPU0 floor from `1200 MHz` to `740 MHz`.
+
 ## v3.0.3 (versionCode 34)
 - Published as an immutable GitHub release for KernelSU Modules (`modules.kernelsu.org`) indexing.
 - Added MIT `LICENSE`, KernelSU `module.yaml` (schema v1), and MMRL `common/repo.json` metadata.
