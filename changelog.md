@@ -1,3 +1,8 @@
+## v3.0.3 (versionCode 34)
+- Published as an immutable GitHub release for KernelSU Modules (`modules.kernelsu.org`) indexing.
+- Added MIT `LICENSE`, KernelSU `module.yaml` (schema v1), and MMRL `common/repo.json` metadata.
+- Updated `README.md` with explicit `ruby` / MT6877 device-specific documentation.
+
 ### v3.0.2
 - **Locked `schedutil` Against `perfmgr` Zero-Resets:** Live audit caught MediaTek `perfmgr` silently resetting `up/down_rate_limit_us` to `0`; now locked `0444` after applying (`1000us / 18000us` Balanced, `1000us / 14000us` Battery, `500us / 25000us` Snappy) in both `service.sh` and WebUI.
 - **Eliminated 2.0 GHz Touch/Spawn Energy Spikes (`powerscntbl.xml`):** Lowered `MTKPOWER_HINT_APP_TOUCH` `UCLAMP_MIN_TA` from `100` to `35` (and `PROCESS_CREATE` hold from `6000ms/30000ms` to `1500ms/4000ms`), fixing 33.6% CPU0 max-clock pinning and premature Big-core thermal throttling (`2150 MHz`).

@@ -1,7 +1,7 @@
 id=ruby_ultra_tune
 name=Ruby Ultra Tune
-version=v3.0.2
-versionCode=33
+version=v3.0.3
+versionCode=34
 author=Arvind Ji
 description=Zero-daemon smooth demand-driven 120Hz engine, F2FS/installd deadlock fix, kswapd0 ZRAM tuning, immutable flashlight & hotspot thermal lock, and native zero-port WebUI for Redmi Note 12 Pro 5G (MT6877).
 updateJson=https://raw.githubusercontent.com/official-Arvind/ruby-ultra-tune/main/update.json

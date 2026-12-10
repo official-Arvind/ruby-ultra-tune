@@ -1,4 +1,4 @@
-# Ruby Ultra Tune — v3.0.2
+# Ruby Ultra Tune — v3.0.3
 
 Zero-daemon, demand-driven 120Hz smoothness engine, F2FS/installd freeze fix, and immutable flashlight & hotspot thermal control for **Xiaomi Redmi Note 12 Pro 5G (`ruby` / MT6877 Dimensity 1080 / HyperOS 2.0)**.
 
