@@ -271,8 +271,8 @@ function setChip(id, ok, text) {
 
 async function setProfile(p) {
   state.profile = p;
-  let up = 1000, dn = 18000, thr = 62, llp = 20, a55max = "0 -1";
-  if (p === "battery") { up = 1000; dn = 12000; thr = 70; llp = 35; a55max = "0 1800000"; }
+  let up = 1000, dn = 18000, thr = 60, llp = 10, a55max = "0 -1";
+  if (p === "battery") { up = 1000; dn = 16000; thr = 64; llp = 15; a55max = "0 -1"; }
   else if (p === "snappy") { up = 500; dn = 25000; thr = 55; llp = 0; }
   await exec(`echo 0 > /sys/kernel/fpsgo/fbt/enable_switch_down_throttle; echo ${up*1000} > /proc/perfmgr/boost_ctrl/eas_ctrl/debug_schedplus_up_throttle; echo ${dn*1000} > /proc/perfmgr/boost_ctrl/eas_ctrl/debug_schedplus_down_throttle; echo "${a55max}" > /proc/ppm/policy/hard_userlimit_max_cpu_freq; chmod 660 /sys/devices/system/cpu/cpufreq/schedutil/up_rate_limit_us /sys/devices/system/cpu/cpufreq/schedutil/down_rate_limit_us; echo ${up} > /sys/devices/system/cpu/cpufreq/schedutil/up_rate_limit_us; echo ${dn} > /sys/devices/system/cpu/cpufreq/schedutil/down_rate_limit_us; chmod 444 /sys/devices/system/cpu/cpufreq/schedutil/up_rate_limit_us /sys/devices/system/cpu/cpufreq/schedutil/down_rate_limit_us; echo ${thr} > /sys/module/ged/parameters/g_fb_dvfs_threshold; echo ${llp} > /sys/kernel/fpsgo/fbt/light_loading_policy`);
   await saveConf();
@@ -309,7 +309,7 @@ async function toggleFpsgo() {
 async function toggleGed() {
   state.ged = state.ged ? 0 : 1;
   const v = state.ged;
-  const thr = v ? 65 : 80;
+  const thr = v ? 64 : 72;
   await exec(`echo 0 > /sys/module/ged/parameters/gpu_cust_boost_freq; echo ${v} > /sys/module/ged/parameters/ged_smart_boost; echo ${thr} > /sys/module/ged/parameters/g_fb_dvfs_threshold`);
   await saveConf();
   updateUI();

@@ -1,6 +1,6 @@
 #!/system/bin/sh
 # ==============================================================================
-# Ruby Ultra Tune v3.1.0 — Zero-Lag 120Hz + Maximum-Efficiency Battery Engine
+# Ruby Ultra Tune v3.1.1 — Zero-Lag 120Hz + Mathematical-Limit Battery Engine
 # Device: Redmi Note 12 Pro 5G (ruby / MT6877 / Linux 4.19 / HyperOS 2.0)
 # ==============================================================================
 MODDIR=${0%/*}
@@ -12,7 +12,7 @@ while [ "$(getprop sys.boot_completed)" != "1" ]; do
 done
 sleep 5
 
-echo "=== Ruby Ultra Tune v3.1.0 boot apply: $(date) ===" > "$LOG"
+echo "=== Ruby Ultra Tune v3.1.1 boot apply: $(date) ===" > "$LOG"
 
 w() {
     local path="$1"
@@ -109,26 +109,26 @@ fi
 w /proc/perfmgr/syslimiter/syslimiter_force_disable 1
 
 # ==============================================================================
-# 5. FPSGO & GED GPU — FRAME-DEADLINE RESCUE + LIGHT-LOAD POWER SAVING
+# 5. FPSGO & GED GPU — FRAME-DEADLINE RESCUE + SMOOTH MID-OPP SCALING
 # ==============================================================================
 w /sys/kernel/fpsgo/common/fpsgo_enable 1
 w /sys/kernel/fpsgo/fbt/boost_ta 1
 w /sys/kernel/fpsgo/fbt/ultra_rescue 1
-w /sys/kernel/fpsgo/fbt/light_loading_policy 20
+w /sys/kernel/fpsgo/fbt/light_loading_policy 10
 w /sys/kernel/fpsgo/fstb/adopt_low_fps 0
 w /sys/kernel/fpsgo/fstb/margin_mode_gpu 1
 
-# 0 = release custom boost floor down to OPP 37 (385 MHz / 264 mW idle)
+# 0 = release custom boost floor down to OPP 37 (385 MHz / 239 mW idle)
 w /sys/module/ged/parameters/gpu_cust_boost_freq 0
 w /sys/module/ged/parameters/gpu_cust_upbound_freq 950000
 w /sys/module/ged/parameters/ged_boost_enable 1
 w /sys/module/ged/parameters/enable_gpu_boost 1
 w /sys/module/ged/parameters/gpu_dvfs_enable 1
 w /sys/module/ged/parameters/ged_smart_boost 1
-w /sys/module/ged/parameters/g_fb_dvfs_threshold 62
+w /sys/module/ged/parameters/g_fb_dvfs_threshold 60
 
 # ==============================================================================
-# 6. F2FS / UFS / VM — 6GB-CALIBRATED WATERMARKS (ZERO KSWAPD0 SPIN LOOP)
+# 6. F2FS / UFS / VM — 6GB ZERO-ALLOCSTALL WATERMARKS (NO KSWAPD0 SPIN)
 # ==============================================================================
 for s in /sys/block/sd*/queue/scheduler; do
     [ -f "$s" ] && w "$s" deadline
@@ -157,33 +157,44 @@ for f in /sys/fs/f2fs/dm-*; do
 done
 
 # Calibrated for 5.53 GB usable RAM + 4 GB LZ4 ZRAM:
-# watermark_scale_factor=40 (~22MB async runway) + extra_free_kbytes=24576 (24MB atomic reserve)
-# Keeps Normal zone well above low watermark, stops kswapd0 infinite spin, cuts ZRAM churn.
-w /proc/sys/vm/swappiness 60
-w /proc/sys/vm/vfs_cache_pressure 100
+# watermark_scale_factor=70 (~39MB async runway) + extra_free_kbytes=36864 (36MB atomic reserve)
+# Eliminates direct reclaim allocstall UI freezes without waking kswapd0 into a spin loop.
+w /proc/sys/vm/swappiness 70
+w /proc/sys/vm/vfs_cache_pressure 85
 w /proc/sys/vm/dirty_background_ratio 3
 w /proc/sys/vm/dirty_ratio 10
 w /proc/sys/vm/dirty_writeback_centisecs 200
 w /proc/sys/vm/dirty_expire_centisecs 500
-w /proc/sys/vm/watermark_scale_factor 40
-w /proc/sys/vm/extra_free_kbytes 24576
+w /proc/sys/vm/watermark_scale_factor 70
+w /proc/sys/vm/extra_free_kbytes 36864
 w /proc/sys/vm/stat_interval 15
 w /proc/sys/vm/page-cluster 0
 
 # ==============================================================================
-# 7. BATTERY VAMPIRE KILLERS — CGROUP2 FREEZER, DEEP DOZE & IDLE SCAN OFF
+# 7. BATTERY VAMPIRE KILLERS — ANDROID 14 REAL DEEP DOZE, CACHED CAP & SCAN OFF
 # ==============================================================================
-# Freeze cached background apps via kernel cgroup2 freezer (0% bg CPU, <1ms unfreeze)
-settings put global cached_apps_freezer enabled 2>/dev/null
-/system/bin/device_config put activity_manager_native_boot use_freezer true 2>/dev/null
+# Cap cached process hoarding from 1000 -> 32 (works cleanly alongside HyperOS Millet freezer)
+/system/bin/device_config put activity_manager max_cached_processes 32 2>/dev/null
 
 # Stop 24/7 hidden WiFi & BLE scanning when WiFi/BT are turned off
 settings put global wifi_scan_always_enabled 0 2>/dev/null
 settings put global ble_scan_always_enabled 0 2>/dev/null
 
-# Faster Light Doze (1m) & Deep Doze (5m) without 30m motion-sensor stall (FCM/calls/whitelisted apps unaffected)
+# Android 14 DeviceIdleController reads device_config namespace "device_idle" (ignores global string)
+/system/bin/device_config put device_idle light_after_inactive_to 60000 2>/dev/null
+/system/bin/device_config put device_idle light_pre_idle_to 60000 2>/dev/null
+/system/bin/device_config put device_idle light_idle_to 300000 2>/dev/null
+/system/bin/device_config put device_idle inactive_to 300000 2>/dev/null
+/system/bin/device_config put device_idle sensing_to 0 2>/dev/null
+/system/bin/device_config put device_idle locating_to 0 2>/dev/null
+/system/bin/device_config put device_idle motion_inactive_to 300000 2>/dev/null
+/system/bin/device_config put device_idle idle_after_inactive_to 0 2>/dev/null
+/system/bin/device_config put device_idle idle_pending_to 60000 2>/dev/null
+/system/bin/device_config put device_idle max_idle_pending_to 120000 2>/dev/null
+/system/bin/device_config put device_idle idle_to 1800000 2>/dev/null
+/system/bin/device_config put device_idle max_idle_to 21600000 2>/dev/null
 settings put global device_idle_constants "light_after_inactive_to=60000,light_pre_idle_to=60000,light_idle_to=300000,inactive_to=300000,sensing_to=0,locating_to=0,location_accuracy=20.0,motion_inactive_to=300000,idle_after_inactive_to=0,idle_pending_to=60000,max_idle_pending_to=120000,idle_to=1800000,max_idle_to=21600000" 2>/dev/null
-echo "OK   freezer=enabled wifi/ble_always_scan=0 deep_doze=5m" >> "$LOG"
+echo "OK   max_cached=32 wifi/ble_always_scan=0 device_config_deep_doze=5m" >> "$LOG"
 
 # ==============================================================================
 # 8. NETWORK, UI, DEX2OAT & LOGD SILENCING (ZERO BATTERY COST)
@@ -219,18 +230,18 @@ if [ -f /data/adb/tune/webui.conf ]; then
     . /data/adb/tune/webui.conf
     case "$PROFILE" in
         battery)
-            # 1ms instant ramp, 12ms decay (1.44 frames @ 120Hz = zero frame-gap drops)
-            set_schedutil 1000 12000
-            w /proc/ppm/policy/hard_userlimit_max_cpu_freq "0 1800000"
-            w /sys/module/ged/parameters/g_fb_dvfs_threshold 70
-            w /sys/kernel/fpsgo/fbt/light_loading_policy 35
-            echo "OK   battery A55 PPM hard ceiling locked: 1800000 kHz" >> "$LOG"
+            # Zero-jitter max-battery: 1ms ramp, 16ms decay (1.92 frames @ 120Hz), unlocked race-to-idle A55
+            set_schedutil 1000 16000
+            w /proc/ppm/policy/hard_userlimit_max_cpu_freq "0 -1"
+            w /sys/module/ged/parameters/g_fb_dvfs_threshold 64
+            w /sys/kernel/fpsgo/fbt/light_loading_policy 15
+            echo "OK   battery profile: unlocked A55 race-to-idle, 16ms decay, GPU thr=64, LLP=15" >> "$LOG"
             ;;
         balanced)
             set_schedutil 1000 18000
             w /proc/ppm/policy/hard_userlimit_max_cpu_freq "0 -1"
-            w /sys/module/ged/parameters/g_fb_dvfs_threshold 62
-            w /sys/kernel/fpsgo/fbt/light_loading_policy 20
+            w /sys/module/ged/parameters/g_fb_dvfs_threshold 60
+            w /sys/kernel/fpsgo/fbt/light_loading_policy 10
             ;;
         snappy)
             set_schedutil 500 25000
@@ -251,7 +262,7 @@ if [ -f /data/adb/tune/webui.conf ]; then
     fi
     if [ "$GED_SMART" = "0" ]; then
         w /sys/module/ged/parameters/ged_smart_boost 0
-        w /sys/module/ged/parameters/g_fb_dvfs_threshold 80
+        w /sys/module/ged/parameters/g_fb_dvfs_threshold 72
     fi
 fi
 

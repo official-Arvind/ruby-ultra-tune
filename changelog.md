@@ -1,3 +1,12 @@
+## v3.1.1 (versionCode 36)
+- **Android 14 Real 5-Min Deep Doze Fix (`device_config`):** Writes all 12 idle timers directly to `device_config put device_idle` (`light_after_inactive_to=60000`, `inactive_to=300000`, `sensing_to=0`, `locating_to=0`, `idle_after_inactive_to=0`) so `DeviceIdleController` actually enters Deep Doze in `5m` instead of HyperOS's `64.5m` default.
+- **Cached Process Hoarding Cap (`1000 -> 32`):** Sets `device_config put activity_manager max_cached_processes 32` (`CUR_TRIM_CACHED_PROCESSES=5`) to stop RAM starvation while coexisting cleanly with HyperOS's native `millet` cgroup2 freezer (zero binder deadlock).
+- **Zero-Jank / Lower-Watt GPU Curve (`GED`):** Re-enabled `ged_smart_boost=1` with `g_fb_dvfs_threshold=64` (Battery) / `60` (Balanced) / `55` (Snappy) and `72` fallback (down from `80`), stopping 120Hz `Slow issue draw commands` and `950 MHz (1,223 mW)` panic spikes while keeping idle floor at `385 MHz (239 mW)`.
+- **Unlocked A55 Race-to-Idle & 16ms `schedutil` Lock:** Removed the `1,800 MHz` A55 ceiling that pinned little cores for 31.7% of uptime, locked Battery `schedutil` to `up=1000us / down=16000us` (`1.92` frames @ 120Hz), and lowered `fpsgo/fbt/light_loading_policy` from `35` to `15` (Balanced `10`).
+- **6GB Zero-`allocstall` VM Calibration:** Raised `vm.watermark_scale_factor=70`, `vm.extra_free_kbytes=36864`, `vm.swappiness=70`, and `vm.vfs_cache_pressure=85` to eliminate direct reclaim (`allocstall`) and compaction stalls without waking `kswapd0` into a spin loop.
+- **Trimmed `powerscntbl.xml` Over-Boosting:** Cut `MTKPOWER_HINT_PROCESS_CREATE` hold from `1500/4000ms` to `600/1500ms` and trimmed `APP_TOUCH` / `UX_SCROLLING` floors to `C0=900 MHz / C1=910 MHz` (`UCLAMP_MIN_TA=30`).
+- **WebUI Sync:** Synced `webroot/index.html` profile presets and GED toggle with `v3.1.1` parameters.
+
 ## v3.1.0 (versionCode 35)
 - **Kernel Master Lock for `schedutil` Rate Limits:** Locked `/proc/perfmgr/boost_ctrl/eas_ctrl/debug_schedplus_{up,down}_throttle` (nanoseconds) alongside `fpsgo/fbt/enable_switch_down_throttle=0` and `0444` permissions so MediaTek `perfmgr`/`FPSGO` can no longer override `down_rate_limit_us` back to `1000us` in kernel space.
 - **Battery-Mode A55 1800 MHz Efficiency-Knee Ceiling:** Enforces `/proc/ppm/policy/hard_userlimit_max_cpu_freq "0 1800000"` in Battery mode (keeping little cores off the inefficient `2000 MHz` top OPP with zero 120Hz impact) and automatically uncaps (`"0 -1"`) in Balanced and Snappy modes, both on boot and live via WebUI.

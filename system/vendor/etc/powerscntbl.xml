@@ -1,63 +1,63 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <SCNTABLE>
     <scenario powerhint="MTKPOWER_HINT_ACT_SWITCH">
-        <data cmd="PERF_RES_CPUFREQ_MIN_CLUSTER_0" param1="1503000"></data>
-        <data cmd="PERF_RES_CPUFREQ_MIN_CLUSTER_1" param1="1900000"></data>
+        <data cmd="PERF_RES_CPUFREQ_MIN_CLUSTER_0" param1="1407000"></data>
+        <data cmd="PERF_RES_CPUFREQ_MIN_CLUSTER_1" param1="1800000"></data>
         <data cmd="PERF_RES_DRAM_OPP_MIN" param1="1"></data>
-        <data cmd="PERF_RES_SCHED_UCLAMP_MIN_TA" param1="65"></data>
+        <data cmd="PERF_RES_SCHED_UCLAMP_MIN_TA" param1="60"></data>
         <data cmd="PERF_RES_POWER_HINT_EXT_HINT" param1="30"></data>
-        <data cmd="PERF_RES_POWER_HINT_EXT_HINT_HOLD_TIME" param1="350"></data>
+        <data cmd="PERF_RES_POWER_HINT_EXT_HINT_HOLD_TIME" param1="300"></data>
     </scenario>
     <scenario powerhint="MTKPOWER_HINT_PACK_SWITCH">
-        <data cmd="PERF_RES_CPUFREQ_MIN_CLUSTER_0" param1="1503000"></data>
-        <data cmd="PERF_RES_CPUFREQ_MIN_CLUSTER_1" param1="1900000"></data>
+        <data cmd="PERF_RES_CPUFREQ_MIN_CLUSTER_0" param1="1407000"></data>
+        <data cmd="PERF_RES_CPUFREQ_MIN_CLUSTER_1" param1="1800000"></data>
         <data cmd="PERF_RES_DRAM_OPP_MIN" param1="1"></data>
-        <data cmd="PERF_RES_SCHED_UCLAMP_MIN_TA" param1="65"></data>
-        <data cmd="PERF_RES_POWER_HINT_HOLD_TIME" param1="350"></data>
+        <data cmd="PERF_RES_SCHED_UCLAMP_MIN_TA" param1="60"></data>
+        <data cmd="PERF_RES_POWER_HINT_HOLD_TIME" param1="300"></data>
         <data cmd="PERF_RES_POWER_HINT_EXT_HINT" param1="30"></data>
-        <data cmd="PERF_RES_POWER_HINT_EXT_HINT_HOLD_TIME" param1="800"></data>
+        <data cmd="PERF_RES_POWER_HINT_EXT_HINT_HOLD_TIME" param1="600"></data>
     </scenario>
     <scenario powerhint="LAUNCH">
-        <data cmd="PERF_RES_CPUFREQ_MIN_CLUSTER_0" param1="1800000"></data>
+        <data cmd="PERF_RES_CPUFREQ_MIN_CLUSTER_0" param1="1703000"></data>
         <data cmd="PERF_RES_CPUFREQ_MIN_CLUSTER_1" param1="2150000"></data>
         <data cmd="PERF_RES_DRAM_OPP_MIN" param1="1"></data>
-        <data cmd="PERF_RES_SCHED_UCLAMP_MIN_TA" param1="75"></data>
+        <data cmd="PERF_RES_SCHED_UCLAMP_MIN_TA" param1="70"></data>
         <data cmd="PERF_RES_PERF_TASK_TURBO" param1="15"></data>
         <data cmd="PERF_RES_SCHED_CACHE_PART_CTRL" param1="1"></data>
     </scenario>
     <scenario powerhint="MTKPOWER_HINT_EXT_LAUNCH">
         <data cmd="PERF_RES_FPS_FBT_BHR_OPP" param1="15"></data>
         <data cmd="PERF_RES_DRAM_OPP_MIN" param1="2"></data>
-        <data cmd="PERF_RES_SCHED_UCLAMP_MIN_TA" param1="35"></data>
+        <data cmd="PERF_RES_SCHED_UCLAMP_MIN_TA" param1="30"></data>
     </scenario>
     <scenario powerhint="MTKPOWER_HINT_WHITELIST_LAUNCH">
-        <data cmd="PERF_RES_CPUFREQ_MIN_CLUSTER_0" param1="1800000"></data>
+        <data cmd="PERF_RES_CPUFREQ_MIN_CLUSTER_0" param1="1703000"></data>
         <data cmd="PERF_RES_CPUFREQ_MIN_CLUSTER_1" param1="2150000"></data>
         <data cmd="PERF_RES_DRAM_OPP_MIN" param1="1"></data>
-        <data cmd="PERF_RES_SCHED_UCLAMP_MIN_TA" param1="75"></data>
+        <data cmd="PERF_RES_SCHED_UCLAMP_MIN_TA" param1="70"></data>
     </scenario>
     <scenario powerhint="MTKPOWER_HINT_WHITELIST_ACT_SWITCH">
-        <data cmd="PERF_RES_CPUFREQ_MIN_CLUSTER_0" param1="1503000"></data>
-        <data cmd="PERF_RES_CPUFREQ_MIN_CLUSTER_1" param1="1900000"></data>
+        <data cmd="PERF_RES_CPUFREQ_MIN_CLUSTER_0" param1="1407000"></data>
+        <data cmd="PERF_RES_CPUFREQ_MIN_CLUSTER_1" param1="1800000"></data>
         <data cmd="PERF_RES_DRAM_OPP_MIN" param1="1"></data>
-        <data cmd="PERF_RES_SCHED_UCLAMP_MIN_TA" param1="65"></data>
+        <data cmd="PERF_RES_SCHED_UCLAMP_MIN_TA" param1="60"></data>
     </scenario>
     <scenario powerhint="MTKPOWER_HINT_PROCESS_CREATE">
-        <data cmd="PERF_RES_CPUFREQ_MIN_CLUSTER_0" param1="1503000"></data>
-        <data cmd="PERF_RES_CPUFREQ_MIN_CLUSTER_1" param1="1900000"></data>
+        <data cmd="PERF_RES_CPUFREQ_MIN_CLUSTER_0" param1="1407000"></data>
+        <data cmd="PERF_RES_CPUFREQ_MIN_CLUSTER_1" param1="1660000"></data>
         <data cmd="PERF_RES_DRAM_OPP_MIN" param1="2"></data>
-        <data cmd="PERF_RES_SCHED_UCLAMP_MIN_TA" param1="60"></data>
-        <data cmd="PERF_RES_POWER_HINT_HOLD_TIME" param1="1500"></data>
+        <data cmd="PERF_RES_SCHED_UCLAMP_MIN_TA" param1="45"></data>
+        <data cmd="PERF_RES_POWER_HINT_HOLD_TIME" param1="600"></data>
         <data cmd="PERF_RES_POWER_HINT_EXT_HINT" param1="30"></data>
-        <data cmd="PERF_RES_POWER_HINT_EXT_HINT_HOLD_TIME" param1="4000"></data>
+        <data cmd="PERF_RES_POWER_HINT_EXT_HINT_HOLD_TIME" param1="1500"></data>
         <data cmd="PERF_RES_PERF_TASK_TURBO" param1="15"></data>
         <data cmd="PERF_RES_SCHED_CACHE_PART_CTRL" param1="1"></data>
     </scenario>
     <scenario powerhint="MTKPOWER_HINT_APP_ROTATE">
-        <data cmd="PERF_RES_CPUFREQ_MIN_CLUSTER_0" param1="1503000"></data>
-        <data cmd="PERF_RES_CPUFREQ_MIN_CLUSTER_1" param1="1900000"></data>
+        <data cmd="PERF_RES_CPUFREQ_MIN_CLUSTER_0" param1="1407000"></data>
+        <data cmd="PERF_RES_CPUFREQ_MIN_CLUSTER_1" param1="1800000"></data>
         <data cmd="PERF_RES_DRAM_OPP_MIN" param1="1"></data>
-        <data cmd="PERF_RES_SCHED_UCLAMP_MIN_TA" param1="65"></data>
+        <data cmd="PERF_RES_SCHED_UCLAMP_MIN_TA" param1="60"></data>
         <data cmd="PERF_RES_SCHED_BOOST" param1="1"></data>
     </scenario>
     <scenario powerhint="MTKPOWER_HINT_PMS_INSTALL">
@@ -72,11 +72,11 @@
     <scenario powerhint="MTKPOWER_HINT_APP_TOUCH">
         <data cmd="PERF_RES_POWERHAL_TOUCH_BOOST_NOTIFY_FBC" param1="1"></data>
         <!--MIUI ADD: START-->
-        <data cmd="PERF_RES_CPUFREQ_MIN_CLUSTER_0" param1="1053000"></data>
-        <data cmd="PERF_RES_CPUFREQ_MIN_CLUSTER_1" param1="1140000"></data>
+        <data cmd="PERF_RES_CPUFREQ_MIN_CLUSTER_0" param1="900000"></data>
+        <data cmd="PERF_RES_CPUFREQ_MIN_CLUSTER_1" param1="910000"></data>
         <data cmd="PERF_RES_CPUFREQ_CCI_FREQ" param1="1"></data>
         <data cmd="PERF_RES_DRAM_OPP_MIN" param1="2"></data>
-        <data cmd="PERF_RES_SCHED_UCLAMP_MIN_TA" param1="35"></data>
+        <data cmd="PERF_RES_SCHED_UCLAMP_MIN_TA" param1="30"></data>
         <!--END-->
     </scenario>
     <scenario powerhint="MTKPOWER_HINT_GALLERY_BOOST">
@@ -121,15 +121,15 @@
         <data cmd="PERF_RES_FPS_FBT_BHR_OPP" param1="15"></data>
     </scenario>
     <scenario powerhint="MTKPOWER_HINT_UX_MOVE_SCROLLING">
-        <data cmd="PERF_RES_CPUFREQ_MIN_CLUSTER_1" param1="1140000"></data>
+        <data cmd="PERF_RES_CPUFREQ_MIN_CLUSTER_1" param1="910000"></data>
         <data cmd="PERF_RES_CPUFREQ_MAX_CLUSTER_1" param1="2150000"></data>
-        <data cmd="PERF_RES_SCHED_UCLAMP_MIN_TA" param1="35"></data>
+        <data cmd="PERF_RES_SCHED_UCLAMP_MIN_TA" param1="30"></data>
     </scenario>
     <scenario powerhint="MTKPOWER_HINT_UX_SCROLLING">
-        <data cmd="PERF_RES_CPUFREQ_MIN_CLUSTER_0" param1="1053000"></data>
-        <data cmd="PERF_RES_CPUFREQ_MIN_CLUSTER_1" param1="1140000"></data>
+        <data cmd="PERF_RES_CPUFREQ_MIN_CLUSTER_0" param1="900000"></data>
+        <data cmd="PERF_RES_CPUFREQ_MIN_CLUSTER_1" param1="910000"></data>
         <data cmd="PERF_RES_CPUFREQ_MAX_CLUSTER_0" param1="2000000"></data>
         <data cmd="PERF_RES_CPUFREQ_MAX_CLUSTER_1" param1="2150000"></data>
-        <data cmd="PERF_RES_SCHED_UCLAMP_MIN_TA" param1="35"></data>
+        <data cmd="PERF_RES_SCHED_UCLAMP_MIN_TA" param1="30"></data>
     </scenario>
 </SCNTABLE>
