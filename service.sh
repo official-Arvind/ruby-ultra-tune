@@ -1,6 +1,6 @@
 #!/system/bin/sh
 # ==============================================================================
-# Ruby Ultra Tune v3.1.3 — Zero-Lag 120Hz + Mathematical-Limit Battery Engine
+# Ruby Ultra Tune v3.1.4 — Zero-Lag 120Hz + Mathematical-Limit Battery Engine
 # Device: Redmi Note 12 Pro 5G (ruby / MT6877 / Linux 4.19 / HyperOS 2.0)
 # ==============================================================================
 MODDIR=${0%/*}
@@ -12,7 +12,7 @@ while [ "$(getprop sys.boot_completed)" != "1" ]; do
 done
 sleep 5
 
-echo "=== Ruby Ultra Tune v3.1.3 boot apply: $(date) ===" > "$LOG"
+echo "=== Ruby Ultra Tune v3.1.4 boot apply: $(date) ===" > "$LOG"
 
 w() {
     local path="$1"
@@ -263,7 +263,11 @@ if [ -f /data/adb/tune/webui.conf ]; then
             set_schedutil 1000 16000
             w /sys/module/ged/parameters/g_fb_dvfs_threshold 64
             w /sys/kernel/fpsgo/fbt/light_loading_policy 15
-            echo "OK   battery profile: zero-floor, 1.0ms/16ms, GPU thr=64, LLP=15" >> "$LOG"
+            w /sys/kernel/fpsgo/fstb/margin_mode_dbnc_a 9
+            w /sys/kernel/fpsgo/fstb/margin_mode_gpu_dbnc_a 9
+            w /proc/sys/kernel/sched_min_granularity_ns 1500000
+            w /proc/sys/kernel/sched_wakeup_granularity_ns 1200000
+            echo "OK   battery profile: zero-floor, 1.0ms/16ms, GPU thr=64, LLP=15, dbnc=9, cfs=1.5/1.2ms" >> "$LOG"
             ;;
         balanced)
             # Daily sweet spot, zero static floor: 0.75ms ramp, 20ms decay (2.40 frames @ 120Hz)
@@ -271,15 +275,23 @@ if [ -f /data/adb/tune/webui.conf ]; then
             set_schedutil 750 20000
             w /sys/module/ged/parameters/g_fb_dvfs_threshold 58
             w /sys/kernel/fpsgo/fbt/light_loading_policy 8
-            echo "OK   balanced profile: zero-floor, 0.75ms/20ms, GPU thr=58, LLP=8" >> "$LOG"
+            w /sys/kernel/fpsgo/fstb/margin_mode_dbnc_a 7
+            w /sys/kernel/fpsgo/fstb/margin_mode_gpu_dbnc_a 7
+            w /proc/sys/kernel/sched_min_granularity_ns 1500000
+            w /proc/sys/kernel/sched_wakeup_granularity_ns 1000000
+            echo "OK   balanced profile: zero-floor, 0.75ms/20ms, GPU thr=58, LLP=8, dbnc=7, cfs=1.5/1.0ms" >> "$LOG"
             ;;
         snappy)
-            # Peak 120Hz responsiveness, STILL zero static floor: 0.5ms ramp, 25ms decay (3.00 frames @ 120Hz)
+            # Peak 120Hz demand-driven responsiveness, STILL zero static floor: 0.5ms ramp, 25ms decay
             enforce_zero_floors
             set_schedutil 500 25000
             w /sys/module/ged/parameters/g_fb_dvfs_threshold 52
             w /sys/kernel/fpsgo/fbt/light_loading_policy 0
-            echo "OK   snappy profile: zero-floor, 0.5ms/25ms, GPU thr=52, LLP=0" >> "$LOG"
+            w /sys/kernel/fpsgo/fstb/margin_mode_dbnc_a 5
+            w /sys/kernel/fpsgo/fstb/margin_mode_gpu_dbnc_a 5
+            w /proc/sys/kernel/sched_min_granularity_ns 1000000
+            w /proc/sys/kernel/sched_wakeup_granularity_ns 600000
+            echo "OK   snappy profile: zero-floor, 0.5ms/25ms, GPU thr=52, LLP=0, dbnc=5, cfs=1.0/0.6ms" >> "$LOG"
             ;;
     esac
     if [ "$THERMAL_LOCK" = "0" ]; then

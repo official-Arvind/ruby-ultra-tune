@@ -1,10 +1,10 @@
 #!/system/bin/sh
-# Ruby Ultra Tune v3.1.3 Installer
+# Ruby Ultra Tune v3.1.4 Installer
 SKIPUNZIP=0
 
 ui_print ""
 ui_print "============================================"
-ui_print "   Ruby Ultra Tune v3.1.3 (vCode 38)        "
+ui_print "   Ruby Ultra Tune v3.1.4 (vCode 39)        "
 ui_print "   by Arvind Ji — Redmi Note 12 Pro 5G      "
 ui_print "============================================"
 ui_print "  * Universal Zero-Floor 120Hz Engine"

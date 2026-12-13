@@ -1,3 +1,7 @@
+## v3.1.4 (versionCode 39) - 2026-12-13
+- **Full Demand-Driven `snappy` Mode (Zero Static Floors):** Unlocks 4 verified zero-idle-cost MT6877 responsiveness knobs across all 3 profiles — FPSGO CPU & GPU frame-rescue debounce (`margin_mode_dbnc_a` & `margin_mode_gpu_dbnc_a`: `9`/`7`/`5` frames), and CFS scheduler preemption granularity (`sched_min_granularity_ns` `1.5`/`1.5`/`1.0ms`, `sched_wakeup_granularity_ns` `1.2`/`1.0`/`0.6ms`) — while keeping `enforce_zero_floors()` (`500/650/385 MHz` idle, `schedtune.boost=0`) strictly active in every mode.
+- **Full Repo & WebUI Sync:** Synced `webroot/index.html`, `README.md`, `customize.sh`, `system.prop`, `module.yaml`, `module.prop`, `update.json`, and `changelog.md` cleanly before release.
+
 ## v3.1.3 (versionCode 38) - 2026-12-13
 - **Universal Zero-Floor Guarantee (`enforce_zero_floors`):** Every profile (`battery`, `balanced`, `snappy`) explicitly resets and locks out static CPU/GPU floors (`hard_userlimit_min_cpu_freq` `-1/-1` = `500/650 MHz`, `gpu_cust_boost_freq=0` = `385 MHz`, `schedtune.boost=0`, `perfserv_ta_boost=0`) both on boot and on live WebUI switches — guaranteeing zero idle battery tax in ANY mode and wiping any stale MIUI boost floors.
 - **Recalibrated `balanced` & `snappy` Profiles:** Distinct zero-floor tuning — `battery` (`1.00ms/16ms`, GPU `thr=64`, `LLP=15`), `balanced` (`0.75ms/20ms`, GPU `thr=58`, `LLP=8`), `snappy` (`0.50ms/25ms`, GPU `thr=52`, `LLP=0`).

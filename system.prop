@@ -1,4 +1,4 @@
-# Ruby Ultra Tune v3.1.3 — ART / Installd Deadlock Fix & Logd Silencing
+# Ruby Ultra Tune v3.1.4 — ART / Installd Deadlock Fix & Logd Silencing
 # (Zero display/DRM properties — prevents GPU OOM and pipeline corruption)
 dalvik.vm.dex2oat-threads=4
 persist.dalvik.vm.dex2oat-threads=4

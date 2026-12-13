@@ -1,4 +1,4 @@
-# Ruby Ultra Tune — v3.1.3
+# Ruby Ultra Tune — v3.1.4
 
 Zero-daemon, demand-driven 120Hz smoothness & mathematical-limit battery engine for **Xiaomi Redmi Note 12 Pro 5G (`ruby` / MT6877 Dimensity 1080 / HyperOS 2.0 / Android 14)**.
 
@@ -11,15 +11,17 @@ Unlike generic performance modules that pin high minimum CPU/GPU clocks and cook
 - **Static Boosts (All Modes):** `schedtune.boost = 0`, `perfserv_ta_boost = 0`
 - **Active Wipe Guard (`enforce_zero_floors`):** Every boot and live WebUI profile switch actively clears any stale CPU/GPU floor left behind by MIUI or games.
 
-## Profiles (Zero Static Floors)
+## Profiles (100% Demand-Driven, Zero Static Floors)
 
-| Knob | `battery` (Max SoT) | `balanced` (Daily Default) | `snappy` (Peak 120Hz) |
+| Knob | `battery` (Max SoT) | `balanced` (Daily) | `snappy` (Peak 120Hz) |
 |---|---|---|---|
 | **CPU Min / Max (A55 · A78)** | `500–2000` · `650–2600 MHz` | `500–2000` · `650–2600 MHz` | `500–2000` · `650–2600 MHz` |
 | **GPU Min Floor (`gpu_cust_boost_freq`)** | `0` (`385 MHz` idle) | `0` (`385 MHz` idle) | `0` (`385 MHz` idle) |
 | **`schedutil` Ramp Up / Decay** | `1.00 ms` / `16 ms` | `0.75 ms` / `20 ms` | `0.50 ms` / `25 ms` |
 | **GED GPU Ramp (`g_fb_dvfs_threshold`)** | `64` | `58` | `52` |
 | **FPSGO `light_loading_policy`** | `15%` | `8%` | `0%` |
+| **FPSGO CPU/GPU Rescue Debounce** | `9` frames (`75 ms`) | `7` frames (`58 ms`) | `5` frames (`41 ms`) |
+| **CFS Granularity (`min` / `wakeup`)** | `1.5 ms` / `1.2 ms` | `1.5 ms` / `1.0 ms` | `1.0 ms` / `0.6 ms` |
 
 ## Highlights
 - **GMS Phenotype `device_config` Persistent Lock:** Enforces real Android 14 **5-minute Deep Doze** (`device_idle`), **`max_cached_processes=32`** (down from HyperOS's `1000`), and `max_phantom_processes` unlock, then locks `device_config set_sync_disabled_for_tests persistent` so Google Play Services can never silently reset them.
@@ -30,7 +32,7 @@ Unlike generic performance modules that pin high minimum CPU/GPU clocks and cook
 - **Native Zero-Port WebUI:** Live profile switching (`Battery` / `Balanced` / `Snappy`), telemetry dashboard, and one-tap Safe AOT compilation inside KernelSU, APatch, or MMRL.
 
 ## Verification Log
-After boot or live re-apply, check `/data/adb/tune/boot_verify.log` — every tuned node logs `OK`, `FAIL`, or `MISS` explicitly (`132 OK / 0 FAIL / 0 MISS` on `ruby` HyperOS 2.0).
+After boot or live re-apply, check `/data/adb/tune/boot_verify.log` — every tuned node logs `OK`, `FAIL`, or `MISS` explicitly (`136 OK / 0 FAIL / 0 MISS` on `ruby` HyperOS 2.0).
 
 ## License
 MIT
