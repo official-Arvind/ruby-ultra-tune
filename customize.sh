@@ -1,16 +1,16 @@
 #!/system/bin/sh
-# Ruby Ultra Tune v3.0.1 Installer
+# Ruby Ultra Tune v3.1.3 Installer
 SKIPUNZIP=0
 
 ui_print ""
 ui_print "============================================"
-ui_print "   Ruby Ultra Tune v3.0.1              "
+ui_print "   Ruby Ultra Tune v3.1.3 (vCode 38)        "
 ui_print "   by Arvind Ji — Redmi Note 12 Pro 5G      "
 ui_print "============================================"
-ui_print "  * Zero-Daemon Demand-Driven 120Hz Engine"
+ui_print "  * Universal Zero-Floor 120Hz Engine"
+ui_print "  * Persistent 5m Deep Doze & Cached Cap (32)"
 ui_print "  * Immutable Flashlight & Hotspot Lock"
-ui_print "  * F2FS / installd Deadlock Prevention"
-ui_print "  * Cool Idle Battery & Safe Thermals"
+ui_print "  * 6GB Zero-Allocstall VM & F2FS Tuning"
 ui_print "============================================"
 ui_print ""
 

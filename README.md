@@ -1,17 +1,36 @@
-# Ruby Ultra Tune — v3.0.3
+# Ruby Ultra Tune — v3.1.3
 
-Zero-daemon, demand-driven 120Hz smoothness engine, F2FS/installd freeze fix, and immutable flashlight & hotspot thermal control for **Xiaomi Redmi Note 12 Pro 5G (`ruby` / MT6877 Dimensity 1080 / HyperOS 2.0)**.
+Zero-daemon, demand-driven 120Hz smoothness & mathematical-limit battery engine for **Xiaomi Redmi Note 12 Pro 5G (`ruby` / MT6877 Dimensity 1080 / HyperOS 2.0 / Android 14)**.
 
 > **Device-specific module:** Built specifically for `ruby` (MT6877 / Dimensity 1080). Compatible with **Magisk**, **KernelSU**, and **APatch** (includes native zero-port WebUI).
 
+## Universal Zero-Floor Philosophy
+Unlike generic performance modules that pin high minimum CPU/GPU clocks and cook your battery at idle, **no mode in Ruby Ultra Tune can ever raise the minimum CPU or GPU floor**:
+- **CPU Min Floor (All Modes):** `hard_userlimit_min_cpu_freq` unlocked (`-1 / -1` → **`500 MHz`** A55 / **`650 MHz`** A78)
+- **GPU Min Floor (All Modes):** `gpu_cust_boost_freq = 0` → **`385 MHz`** Mali-G68 idle OPP
+- **Static Boosts (All Modes):** `schedtune.boost = 0`, `perfserv_ta_boost = 0`
+- **Active Wipe Guard (`enforce_zero_floors`):** Every boot and live WebUI profile switch actively clears any stale CPU/GPU floor left behind by MIUI or games.
+
+## Profiles (Zero Static Floors)
+
+| Knob | `battery` (Max SoT) | `balanced` (Daily Default) | `snappy` (Peak 120Hz) |
+|---|---|---|---|
+| **CPU Min / Max (A55 · A78)** | `500–2000` · `650–2600 MHz` | `500–2000` · `650–2600 MHz` | `500–2000` · `650–2600 MHz` |
+| **GPU Min Floor (`gpu_cust_boost_freq`)** | `0` (`385 MHz` idle) | `0` (`385 MHz` idle) | `0` (`385 MHz` idle) |
+| **`schedutil` Ramp Up / Decay** | `1.00 ms` / `16 ms` | `0.75 ms` / `20 ms` | `0.50 ms` / `25 ms` |
+| **GED GPU Ramp (`g_fb_dvfs_threshold`)** | `64` | `58` | `52` |
+| **FPSGO `light_loading_policy`** | `15%` | `8%` | `0%` |
+
 ## Highlights
+- **GMS Phenotype `device_config` Persistent Lock:** Enforces real Android 14 **5-minute Deep Doze** (`device_idle`), **`max_cached_processes=32`** (down from HyperOS's `1000`), and `max_phantom_processes` unlock, then locks `device_config set_sync_disabled_for_tests persistent` so Google Play Services can never silently reset them.
+- **Automatic Doze Whitelist Bloat Purge:** Strips MIUI ad/telemetry/bloat packages (`miui.msa.global`, `miui.analytics`, `xiaomi.mipicks`, `miui.player`, `xiaomi.discover`, `xiaomi.aicr`) from the Deep Doze whitelist on boot.
 - **Unbreakable Flashlight & Hotspot Control:** Locks `/sys/class/thermal/thermal_message/temp_state` to `0` via `chattr +i` immutable bind mount so `PowerKeeper` never kills your flashlight or hotspot, while `mi_thermald` stays running for safe charging and hardware thermal protection.
-- **Anti-Reset 120Hz Scheduler & PowerHAL Tuning:** Zero static CPU/GPU frequency floors, zero background daemons. Locks `schedutil` rate limits (`0444`) against MediaTek `perfmgr` resets (`1ms / 18ms` Balanced, `1ms / 14ms` Battery, `0.5ms / 25ms` Snappy), pairs `FPSGO` + `GED` dynamic GPU scaling, and overlays `/vendor/etc/powerscntbl.xml` (`UCLAMP_MIN_TA=35` on touch, tightened `PROCESS_CREATE` holds) to prevent CPU0 max-clock pinning and thermal throttling.
-- **UI Freeze & I/O Stall Elimination:** Isolates `dex2oat` to little cores `0-5`, raises `vm.watermark_scale_factor=125` and `vm.extra_free_kbytes=65536` to cut synchronous `allocstall` freezes, and tames F2FS urgent-GC (`gc_urgent_sleep_time=250`, `max_victim_search=1024`).
-- **Native Zero-Port WebUI:** Live profile switching (Balanced / Battery / Snappy), telemetry dashboard, and one-tap Safe AOT compilation inside KernelSU, APatch, or MMRL.
+- **Anti-Reset 120Hz Scheduler & PowerHAL Tuning:** Disables FPSGO's kernel-space down-throttle override (`enable_switch_down_throttle=0`), locks `debug_schedplus_*` + `schedutil` (`0444`), pairs `FPSGO` frame-deadline rescue + `GED` smart GPU scaling, and overlays `/vendor/etc/powerscntbl.xml` to stop CPU0 max-clock pinning.
+- **6 GB RAM Zero-Allocstall VM & F2FS Tuning:** Calibrated `swappiness=70`, `vfs_cache_pressure=85`, `watermark_scale_factor=70`, and `extra_free_kbytes=36864` alongside `4 GB` LZ4 ZRAM + tamed F2FS urgent-GC (`gc_urgent_sleep_time=250`, `max_victim_search=1024`) to cut `allocstall` freezes without waking `kswapd0` into a spin loop.
+- **Native Zero-Port WebUI:** Live profile switching (`Battery` / `Balanced` / `Snappy`), telemetry dashboard, and one-tap Safe AOT compilation inside KernelSU, APatch, or MMRL.
 
 ## Verification Log
-After reboot, check `/data/adb/tune/boot_verify.log` — every tuned node logs `OK`, `FAIL`, or `MISS` explicitly.
+After boot or live re-apply, check `/data/adb/tune/boot_verify.log` — every tuned node logs `OK`, `FAIL`, or `MISS` explicitly (`132 OK / 0 FAIL / 0 MISS` on `ruby` HyperOS 2.0).
 
 ## License
 MIT
