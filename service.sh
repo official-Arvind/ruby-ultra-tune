@@ -1,18 +1,30 @@
 #!/system/bin/sh
 # ==============================================================================
-# Ruby Ultra Tune v3.1.4 — Zero-Lag 120Hz + Mathematical-Limit Battery Engine
+# Ruby Ultra Tune v3.2.0 — Zero-Lag 120Hz + Mathematical-Limit Battery Engine
 # Device: Redmi Note 12 Pro 5G (ruby / MT6877 / Linux 4.19 / HyperOS 2.0)
+# License: Personal Use Only — No Redistribution — Attribution Required
 # ==============================================================================
 MODDIR=${0%/*}
 LOG="/data/adb/tune/boot_verify.log"
+CONF="/data/adb/tune/webui.conf"
 mkdir -p /data/adb/tune
 
-while [ "$(getprop sys.boot_completed)" != "1" ]; do
-    sleep 2
-done
-sleep 5
+# Skip boot wait only when invoked live via WebUI ("--now")
+if [ "$1" != "--now" ]; then
+    while [ "$(getprop sys.boot_completed)" != "1" ]; do
+        sleep 2
+    done
+    sleep 5
+fi
 
-echo "=== Ruby Ultra Tune v3.1.4 boot apply: $(date) ===" > "$LOG"
+echo "=== Ruby Ultra Tune v3.2.0 apply: $(date) ===" > "$LOG"
+
+# Load persisted WebUI config once up front (safe defaults for fresh installs)
+PROFILE="balanced"
+THERMAL_LOCK="1"
+FPSGO_RESCUE="1"
+GED_SMART="1"
+[ -f "$CONF" ] && . "$CONF"
 
 w() {
     local path="$1"
@@ -64,7 +76,11 @@ enforce_zero_floors() {
 # 1. FLASHLIGHT & HOTSPOT THERMAL-KILL LOCK (KEEP mi_thermald RUNNING FOR SAFETY)
 # ==============================================================================
 ZERO_TS="/data/adb/tune/zero_temp_state"
-if [ -e /sys/class/thermal/thermal_message/temp_state ]; then
+if [ "$THERMAL_LOCK" = "0" ]; then
+    umount /sys/class/thermal/thermal_message/temp_state 2>/dev/null
+    chattr -i "$ZERO_TS" 2>/dev/null
+    echo "OK   temp_state lock disabled by user config (stock thermal behavior)" >> "$LOG"
+elif [ -e /sys/class/thermal/thermal_message/temp_state ]; then
     if ! mount | grep -q "thermal_message/temp_state"; then
         chattr -i "$ZERO_TS" 2>/dev/null
         echo 0 > "$ZERO_TS"
@@ -87,60 +103,95 @@ w /proc/ppm/policy_status "4 1"
 w /proc/ppm/policy_status "9 1"
 
 # ==============================================================================
-# 3. CPU, EAS & SCHEDUTIL — ZERO-SAWTOOTH 120Hz SCALING
+# 3. CPU, EAS & CPUSETS — ISOLATE BACKGROUND JITTER, ZERO STATIC FLOORS
 # ==============================================================================
-# Balanced default: 0.75ms ramp, 20ms decay (2.40 frames @ 120Hz) + universal zero-floor guard
-enforce_zero_floors
-set_schedutil 750 20000
-
 w /proc/sys/kernel/sched_energy_aware 1
 w /proc/sys/kernel/sched_child_runs_first 0
 w /proc/sys/kernel/sched_schedstats 0
-w /proc/sys/kernel/sched_min_granularity_ns 1500000
-w /proc/sys/kernel/sched_wakeup_granularity_ns 1000000
 w /proc/sys/kernel/sched_migration_cost_ns 500000
 w /proc/sys/kernel/sched_nr_migrate 8
 w /proc/sys/kernel/perf_cpu_time_max_percent 5
 
-# ==============================================================================
-# 4. CPUSETS & SCHEDTUNE — ISOLATE BACKGROUND JITTER, ZERO STATIC FLOORS
-# ==============================================================================
 w /dev/cpuset/background/cpus 0-2
 w /dev/cpuset/system-background/cpus 0-3
 w /dev/cpuset/foreground/cpus 0-7
 w /dev/cpuset/top-app/cpus 0-7
 
-w /dev/stune/top-app/schedtune.boost 0
 w /dev/stune/top-app/schedtune.prefer_idle 1
-w /dev/stune/foreground/schedtune.boost 0
 w /dev/stune/foreground/schedtune.prefer_idle 0
-w /dev/stune/background/schedtune.boost 0
 w /dev/stune/background/schedtune.prefer_idle 0
 
 if [ -d /proc/perfmgr/boost_ctrl/eas_ctrl ]; then
-    w /proc/perfmgr/boost_ctrl/eas_ctrl/perfserv_ta_boost 0
     w /proc/perfmgr/boost_ctrl/eas_ctrl/sched_big_task_rotation 1
 fi
 w /proc/perfmgr/syslimiter/syslimiter_force_disable 1
 
 # ==============================================================================
-# 5. FPSGO & GED GPU — FRAME-DEADLINE RESCUE + SMOOTH MID-OPP SCALING
+# 4. FPSGO & GED GPU BASE — DEMAND-DRIVEN FRAME RESCUE & DYNAMIC DVFS
 # ==============================================================================
 w /sys/kernel/fpsgo/common/fpsgo_enable 1
-w /sys/kernel/fpsgo/fbt/boost_ta 1
-w /sys/kernel/fpsgo/fbt/ultra_rescue 1
-w /sys/kernel/fpsgo/fbt/light_loading_policy 8
-w /sys/kernel/fpsgo/fstb/adopt_low_fps 0
-w /sys/kernel/fpsgo/fstb/margin_mode_gpu 1
+if [ "$FPSGO_RESCUE" = "0" ]; then
+    w /sys/kernel/fpsgo/fbt/boost_ta 0
+    w /sys/kernel/fpsgo/fbt/ultra_rescue 0
+    w /sys/kernel/fpsgo/fstb/adopt_low_fps 1
+    w /sys/kernel/fpsgo/fstb/margin_mode_gpu 0
+else
+    w /sys/kernel/fpsgo/fbt/boost_ta 1
+    w /sys/kernel/fpsgo/fbt/ultra_rescue 1
+    w /sys/kernel/fpsgo/fstb/adopt_low_fps 0
+    w /sys/kernel/fpsgo/fstb/margin_mode_gpu 1
+fi
 
-# 0 = release custom boost floor down to OPP 37 (385 MHz / 239 mW idle)
-w /sys/module/ged/parameters/gpu_cust_boost_freq 0
 w /sys/module/ged/parameters/gpu_cust_upbound_freq 950000
 w /sys/module/ged/parameters/ged_boost_enable 1
 w /sys/module/ged/parameters/enable_gpu_boost 1
 w /sys/module/ged/parameters/gpu_dvfs_enable 1
-w /sys/module/ged/parameters/ged_smart_boost 1
-w /sys/module/ged/parameters/g_fb_dvfs_threshold 58
+if [ "$GED_SMART" = "0" ]; then
+    w /sys/module/ged/parameters/ged_smart_boost 0
+else
+    w /sys/module/ged/parameters/ged_smart_boost 1
+fi
+
+# ==============================================================================
+# 5. SINGLE-PASS PROFILE APPLY (UNIVERSAL ZERO-FLOOR GUARANTEE)
+# ==============================================================================
+enforce_zero_floors
+case "$PROFILE" in
+    battery)
+        set_schedutil 1000 16000
+        GPU_THR=64
+        w /sys/kernel/fpsgo/fbt/light_loading_policy 15
+        w /sys/kernel/fpsgo/fstb/margin_mode_dbnc_a 9
+        w /sys/kernel/fpsgo/fstb/margin_mode_gpu_dbnc_a 9
+        w /proc/sys/kernel/sched_min_granularity_ns 1500000
+        w /proc/sys/kernel/sched_wakeup_granularity_ns 1200000
+        PROF_DESC="battery: zero-floor, 1.0ms/16ms, LLP=15, dbnc=9, cfs=1.5/1.2ms"
+        ;;
+    snappy)
+        set_schedutil 500 25000
+        GPU_THR=52
+        w /sys/kernel/fpsgo/fbt/light_loading_policy 0
+        w /sys/kernel/fpsgo/fstb/margin_mode_dbnc_a 5
+        w /sys/kernel/fpsgo/fstb/margin_mode_gpu_dbnc_a 5
+        w /proc/sys/kernel/sched_min_granularity_ns 1000000
+        w /proc/sys/kernel/sched_wakeup_granularity_ns 600000
+        PROF_DESC="snappy: zero-floor, 0.5ms/25ms, LLP=0, dbnc=5, cfs=1.0/0.6ms"
+        ;;
+    *)
+        PROFILE="balanced"
+        set_schedutil 750 20000
+        GPU_THR=58
+        w /sys/kernel/fpsgo/fbt/light_loading_policy 8
+        w /sys/kernel/fpsgo/fstb/margin_mode_dbnc_a 7
+        w /sys/kernel/fpsgo/fstb/margin_mode_gpu_dbnc_a 7
+        w /proc/sys/kernel/sched_min_granularity_ns 1500000
+        w /proc/sys/kernel/sched_wakeup_granularity_ns 1000000
+        PROF_DESC="balanced: zero-floor, 0.75ms/20ms, LLP=8, dbnc=7, cfs=1.5/1.0ms"
+        ;;
+esac
+[ "$GED_SMART" = "0" ] && GPU_THR=72
+w /sys/module/ged/parameters/g_fb_dvfs_threshold "$GPU_THR"
+echo "OK   profile=$PROF_DESC GPU_thr=$GPU_THR" >> "$LOG"
 
 # ==============================================================================
 # 6. F2FS / UFS / VM — 6GB ZERO-ALLOCSTALL WATERMARKS (NO KSWAPD0 SPIN)
@@ -171,9 +222,6 @@ for f in /sys/fs/f2fs/dm-*; do
     fi
 done
 
-# Calibrated for 5.53 GB usable RAM + 4 GB LZ4 ZRAM:
-# watermark_scale_factor=70 (~39MB async runway) + extra_free_kbytes=36864 (36MB atomic reserve)
-# Eliminates direct reclaim allocstall UI freezes without waking kswapd0 into a spin loop.
 w /proc/sys/vm/swappiness 70
 w /proc/sys/vm/vfs_cache_pressure 85
 w /proc/sys/vm/dirty_background_ratio 3
@@ -186,19 +234,14 @@ w /proc/sys/vm/stat_interval 15
 w /proc/sys/vm/page-cluster 0
 
 # ==============================================================================
-# 7. BATTERY VAMPIRE KILLERS — ANDROID 14 REAL DEEP DOZE, CACHED CAP & SCAN OFF
+# 7. BATTERY VAMPIRE KILLERS — ANDROID 14 PERSISTENT 5m DEEP DOZE & CACHED CAP
 # ==============================================================================
-# Temporarily unlock device_config sync so puts succeed, then re-lock persistently against GMS Phenotype
 /system/bin/device_config set_sync_disabled_for_tests none 2>/dev/null
-
-# Cap cached process hoarding from 1000 -> 32 (works cleanly alongside HyperOS Millet freezer)
 /system/bin/device_config put activity_manager max_cached_processes 32 2>/dev/null
 
-# Stop 24/7 hidden WiFi & BLE scanning when WiFi/BT are turned off
 settings put global wifi_scan_always_enabled 0 2>/dev/null
 settings put global ble_scan_always_enabled 0 2>/dev/null
 
-# Android 14 DeviceIdleController reads device_config namespace "device_idle" (ignores global string)
 /system/bin/device_config put device_idle light_after_inactive_to 60000 2>/dev/null
 /system/bin/device_config put device_idle light_pre_idle_to 60000 2>/dev/null
 /system/bin/device_config put device_idle light_idle_to 300000 2>/dev/null
@@ -215,7 +258,7 @@ settings put global device_idle_constants "light_after_inactive_to=60000,light_p
 echo "OK   max_cached=32 wifi/ble_always_scan=0 device_config_deep_doze=5m" >> "$LOG"
 
 # ==============================================================================
-# 8. NETWORK, UI, DEX2OAT & LOGD SILENCING (ZERO BATTERY COST)
+# 8. NETWORK, UI, PHANTOM LOCK, DOZE BLOAT PURGE & LOGD SILENCING
 # ==============================================================================
 w /proc/sys/net/ipv4/tcp_slow_start_after_idle 0
 w /proc/sys/net/ipv4/tcp_fastopen 3
@@ -228,15 +271,19 @@ settings put global animator_duration_scale 0.8 2>/dev/null
 /system/bin/device_config put activity_manager max_phantom_processes 2147483647 2>/dev/null
 setprop persist.sys.fflag.override.settings_enable_monitor_phantom_procs false 2>/dev/null
 
-# Lock device_config persistently so GMS Phenotype cannot revert Deep Doze (64.5m) or max_cached (1000)
+# Lock device_config persistently & verify actual lock state
 /system/bin/device_config set_sync_disabled_for_tests persistent 2>/dev/null
-echo "OK   device_config_sync_lock=persistent" >> "$LOG"
+if [ "$(/system/bin/device_config get_sync_disabled_for_tests 2>/dev/null)" = "persistent" ]; then
+    echo "OK   device_config_sync_lock=persistent (verified)" >> "$LOG"
+else
+    echo "FAIL device_config_sync_lock <- persistent" >> "$LOG"
+fi
 
 # Purge MIUI ad/telemetry/bloat packages from user Deep Doze whitelist
 for _pkg in com.miui.msa.global com.miui.analytics com.xiaomi.mipicks com.miui.player com.xiaomi.discover com.xiaomi.aicr; do
     dumpsys deviceidle whitelist -$_pkg >/dev/null 2>&1
 done
-echo "OK   doze_whitelist_bloat_purged" >> "$LOG" 
+echo "OK   doze_whitelist_bloat_purged" >> "$LOG"
 
 RP=""
 for b in /data/adb/ap/bin/resetprop /data/adb/ksu/bin/resetprop /data/adb/magisk/resetprop; do
@@ -249,65 +296,6 @@ if [ -n "$RP" ]; then
     "$RP" log.tag.VibratorManagerServiceImpl S 2>/dev/null
     "$RP" log.tag.MBrainLocalService S 2>/dev/null
     echo "OK   resetprop dex2oat-threads=4 bg=2 + logd silencers" >> "$LOG"
-fi
-
-# ==============================================================================
-# 9. APPLY PERSISTED WEBUI OVERRIDES
-# ==============================================================================
-if [ -f /data/adb/tune/webui.conf ]; then
-    . /data/adb/tune/webui.conf
-    case "$PROFILE" in
-        battery)
-            # Max SoT, zero static floor: 1.0ms ramp, 16ms decay (1.92 frames @ 120Hz)
-            enforce_zero_floors
-            set_schedutil 1000 16000
-            w /sys/module/ged/parameters/g_fb_dvfs_threshold 64
-            w /sys/kernel/fpsgo/fbt/light_loading_policy 15
-            w /sys/kernel/fpsgo/fstb/margin_mode_dbnc_a 9
-            w /sys/kernel/fpsgo/fstb/margin_mode_gpu_dbnc_a 9
-            w /proc/sys/kernel/sched_min_granularity_ns 1500000
-            w /proc/sys/kernel/sched_wakeup_granularity_ns 1200000
-            echo "OK   battery profile: zero-floor, 1.0ms/16ms, GPU thr=64, LLP=15, dbnc=9, cfs=1.5/1.2ms" >> "$LOG"
-            ;;
-        balanced)
-            # Daily sweet spot, zero static floor: 0.75ms ramp, 20ms decay (2.40 frames @ 120Hz)
-            enforce_zero_floors
-            set_schedutil 750 20000
-            w /sys/module/ged/parameters/g_fb_dvfs_threshold 58
-            w /sys/kernel/fpsgo/fbt/light_loading_policy 8
-            w /sys/kernel/fpsgo/fstb/margin_mode_dbnc_a 7
-            w /sys/kernel/fpsgo/fstb/margin_mode_gpu_dbnc_a 7
-            w /proc/sys/kernel/sched_min_granularity_ns 1500000
-            w /proc/sys/kernel/sched_wakeup_granularity_ns 1000000
-            echo "OK   balanced profile: zero-floor, 0.75ms/20ms, GPU thr=58, LLP=8, dbnc=7, cfs=1.5/1.0ms" >> "$LOG"
-            ;;
-        snappy)
-            # Peak 120Hz demand-driven responsiveness, STILL zero static floor: 0.5ms ramp, 25ms decay
-            enforce_zero_floors
-            set_schedutil 500 25000
-            w /sys/module/ged/parameters/g_fb_dvfs_threshold 52
-            w /sys/kernel/fpsgo/fbt/light_loading_policy 0
-            w /sys/kernel/fpsgo/fstb/margin_mode_dbnc_a 5
-            w /sys/kernel/fpsgo/fstb/margin_mode_gpu_dbnc_a 5
-            w /proc/sys/kernel/sched_min_granularity_ns 1000000
-            w /proc/sys/kernel/sched_wakeup_granularity_ns 600000
-            echo "OK   snappy profile: zero-floor, 0.5ms/25ms, GPU thr=52, LLP=0, dbnc=5, cfs=1.0/0.6ms" >> "$LOG"
-            ;;
-    esac
-    if [ "$THERMAL_LOCK" = "0" ]; then
-        umount /sys/class/thermal/thermal_message/temp_state 2>/dev/null
-        chattr -i /data/adb/tune/zero_temp_state 2>/dev/null
-    fi
-    if [ "$FPSGO_RESCUE" = "0" ]; then
-        w /sys/kernel/fpsgo/fbt/boost_ta 0
-        w /sys/kernel/fpsgo/fbt/ultra_rescue 0
-        w /sys/kernel/fpsgo/fstb/adopt_low_fps 1
-        w /sys/kernel/fpsgo/fstb/margin_mode_gpu 0
-    fi
-    if [ "$GED_SMART" = "0" ]; then
-        w /sys/module/ged/parameters/ged_smart_boost 0
-        w /sys/module/ged/parameters/g_fb_dvfs_threshold 72
-    fi
 fi
 
 exit 0

@@ -1,3 +1,10 @@
+## v3.2.0 (versionCode 40) - 2026-12-13
+- **Single-Pass Architecture (`service.sh`):** Reads `webui.conf` once up front, eliminating redundant double-writes of `schedutil`/`enforce_zero_floors`, preventing unnecessary `temp_state` mount/unmount cycles when `THERMAL_LOCK=0`, and ensuring fresh installs cleanly apply full `balanced` FPSGO debounce (`7/7`).
+- **Instant Live Re-Apply (`--now`):** WebUI's **Re-Apply Tune** button now invokes `service.sh --now`, skipping the 5-second boot-settle sleep for instant live re-application and telemetry refresh.
+- **WebUI Race Fix:** Cancels pending `pollTimer` ticks during profile/toggle clicks so UI pills never flicker back mid-write.
+- **Verified Sync Lock & Safe AOT:** Actively verifies `device_config get_sync_disabled_for_tests == persistent` in `boot_verify.log`, and extends `safe_aot.sh` skip list with `wmods`, `snapenhance`, `morphe`, and `revanced`.
+- **License Included in Release ZIP:** Custom Personal Use Only (No Redistribution, Attribution Required) `LICENSE` now ships inside every release ZIP.
+
 ## v3.1.4 (versionCode 39) - 2026-12-13
 - **Full Demand-Driven `snappy` Mode (Zero Static Floors):** Unlocks 4 verified zero-idle-cost MT6877 responsiveness knobs across all 3 profiles — FPSGO CPU & GPU frame-rescue debounce (`margin_mode_dbnc_a` & `margin_mode_gpu_dbnc_a`: `9`/`7`/`5` frames), and CFS scheduler preemption granularity (`sched_min_granularity_ns` `1.5`/`1.5`/`1.0ms`, `sched_wakeup_granularity_ns` `1.2`/`1.0`/`0.6ms`) — while keeping `enforce_zero_floors()` (`500/650/385 MHz` idle, `schedtune.boost=0`) strictly active in every mode.
 - **Full Repo & WebUI Sync:** Synced `webroot/index.html`, `README.md`, `customize.sh`, `system.prop`, `module.yaml`, `module.prop`, `update.json`, and `changelog.md` cleanly before release.

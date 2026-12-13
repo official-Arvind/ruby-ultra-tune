@@ -1,7 +1,7 @@
 #!/system/bin/sh
 # Safe AOT optimizer: compiles only uncompiled 3rd-party apps stuck on verify/quicken,
-# strictly skipping system apps, Xposed/LSPosed modules, root managers, and hooked/overlay apps.
-SKIP_RE="xposed|lsposed|apatch|magisk|kernelsu|zygisk|instaeclipse|cameratools|hidemyapp|tricky|shamiko|wppenhacer|speed\.hook|camera4k60|amznkiller|adsremover|whatsapp|instagram|telegram|facebook|youtube|apps\.photos|reddit|amazon\.appmanager|miui\."
+# strictly skipping system apps, Xposed/LSPosed modules, root managers, and hooked/patched apps.
+SKIP_RE="xposed|lsposed|apatch|magisk|kernelsu|zygisk|instaeclipse|cameratools|hidemyapp|tricky|shamiko|wppenhacer|wmods|snapenhance|morphe|revanced|speed\.hook|camera4k60|amznkiller|adsremover|whatsapp|instagram|telegram|facebook|youtube|apps\.photos|reddit|amazon\.appmanager|miui\."
 compiled=0
 for pkg in $(pm list packages -3 2>/dev/null | cut -d: -f2); do
     echo "$pkg" | grep -qiE "$SKIP_RE" && continue
