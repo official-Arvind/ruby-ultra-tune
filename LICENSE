@@ -1,21 +1,32 @@
-MIT License
+Ruby Ultra Tune — Personal Use License (No Redistribution, Attribution Required)
+Copyright (c) 2026 Arvind Ji (https://github.com/official-Arvind/ruby-ultra-tune)
+All Rights Reserved.
 
-Copyright (c) 2026 Arvind Ji
+1. Permitted Personal Use & Modification
+   You are granted a limited, non-exclusive, non-transferable, revocable
+   permission to download, install, use, and modify this software and its
+   associated files strictly for your own personal, non-commercial use on
+   your own device(s).
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+2. Strictly No Redistribution or Re-Uploading
+   You may NOT redistribute, re-upload, mirror, repackage, sell, or share
+   unmodified or modified copies, ZIP packages, scripts, or derivative works
+   of this project on any platform (including Telegram, websites, forums,
+   file hosts, or third-party module repositories).
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+   The ONLY permitted way to share this project with others is by linking
+   directly to the original repository:
+   https://github.com/official-Arvind/ruby-ultra-tune
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+3. Mandatory Attribution (Credit Required)
+   If you use, reference, showcase (including in videos, posts, reviews,
+   benchmarks, or screenshots), or build upon concepts from this project,
+   you MUST provide clear, visible credit to "Arvind Ji" along with a
+   direct link to:
+   https://github.com/official-Arvind/ruby-ultra-tune
+
+4. No Warranty
+   THIS SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+   OR IMPLIED. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY CLAIM, DAMAGES,
+   DATA LOSS, HARDWARE ISSUE, OR OTHER LIABILITY ARISING FROM THE USE OR
+   MODIFICATION OF THIS SOFTWARE.

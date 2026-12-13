@@ -35,4 +35,9 @@ Unlike generic performance modules that pin high minimum CPU/GPU clocks and cook
 After boot or live re-apply, check `/data/adb/tune/boot_verify.log` — every tuned node logs `OK`, `FAIL`, or `MISS` explicitly (`136 OK / 0 FAIL / 0 MISS` on `ruby` HyperOS 2.0).
 
 ## License
-MIT
+**Personal Use Only — No Redistribution — Attribution Required** (`Copyright (c) 2026 Arvind Ji`).
+- **Allowed:** Use and modify for your own personal, non-commercial use.
+- **Not Allowed:** Re-uploading, mirroring, repackaging, or sharing modified/unmodified copies or ZIPs anywhere. Share **only** the original repository link (`https://github.com/official-Arvind/ruby-ultra-tune`).
+- **Credit Required:** Any public mention, showcase, or use must credit **Arvind Ji** with a direct link to this repository.
+
+See [`LICENSE`](LICENSE) for full terms.
