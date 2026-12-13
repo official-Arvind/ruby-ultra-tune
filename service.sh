@@ -1,6 +1,6 @@
 #!/system/bin/sh
 # ==============================================================================
-# Ruby Ultra Tune v3.1.2 — Zero-Lag 120Hz + Mathematical-Limit Battery Engine
+# Ruby Ultra Tune v3.1.3 — Zero-Lag 120Hz + Mathematical-Limit Battery Engine
 # Device: Redmi Note 12 Pro 5G (ruby / MT6877 / Linux 4.19 / HyperOS 2.0)
 # ==============================================================================
 MODDIR=${0%/*}
@@ -12,7 +12,7 @@ while [ "$(getprop sys.boot_completed)" != "1" ]; do
 done
 sleep 5
 
-echo "=== Ruby Ultra Tune v3.1.2 boot apply: $(date) ===" > "$LOG"
+echo "=== Ruby Ultra Tune v3.1.3 boot apply: $(date) ===" > "$LOG"
 
 w() {
     local path="$1"
@@ -46,6 +46,20 @@ set_schedutil() {
     echo "OK   schedutil kernel-locked (debug_schedplus + 0444): up=$up down=$dn" >> "$LOG"
 }
 
+# Universal Zero-Floor Guarantee: NO mode may ever raise CPU/GPU minimum floors or static boosts
+enforce_zero_floors() {
+    w /proc/ppm/policy/hard_userlimit_min_cpu_freq "0 -1"
+    w /proc/ppm/policy/hard_userlimit_min_cpu_freq "1 -1"
+    w /proc/ppm/policy/hard_userlimit_max_cpu_freq "0 -1"
+    w /proc/ppm/policy/hard_userlimit_max_cpu_freq "1 -1"
+    w /sys/module/ged/parameters/gpu_cust_boost_freq 0
+    w /dev/stune/top-app/schedtune.boost 0
+    w /dev/stune/foreground/schedtune.boost 0
+    w /dev/stune/background/schedtune.boost 0
+    [ -e /proc/perfmgr/boost_ctrl/eas_ctrl/perfserv_ta_boost ] && w /proc/perfmgr/boost_ctrl/eas_ctrl/perfserv_ta_boost 0
+    echo "OK   zero-floor guard enforced (A55=500MHz A78=650MHz GPU=385MHz stune=0)" >> "$LOG"
+}
+
 # ==============================================================================
 # 1. FLASHLIGHT & HOTSPOT THERMAL-KILL LOCK (KEEP mi_thermald RUNNING FOR SAFETY)
 # ==============================================================================
@@ -75,8 +89,9 @@ w /proc/ppm/policy_status "9 1"
 # ==============================================================================
 # 3. CPU, EAS & SCHEDUTIL — ZERO-SAWTOOTH 120Hz SCALING
 # ==============================================================================
-# Balanced default: 1ms instant ramp, 18ms decay (2.16 frames @ 120Hz)
-set_schedutil 1000 18000
+# Balanced default: 0.75ms ramp, 20ms decay (2.40 frames @ 120Hz) + universal zero-floor guard
+enforce_zero_floors
+set_schedutil 750 20000
 
 w /proc/sys/kernel/sched_energy_aware 1
 w /proc/sys/kernel/sched_child_runs_first 0
@@ -114,7 +129,7 @@ w /proc/perfmgr/syslimiter/syslimiter_force_disable 1
 w /sys/kernel/fpsgo/common/fpsgo_enable 1
 w /sys/kernel/fpsgo/fbt/boost_ta 1
 w /sys/kernel/fpsgo/fbt/ultra_rescue 1
-w /sys/kernel/fpsgo/fbt/light_loading_policy 10
+w /sys/kernel/fpsgo/fbt/light_loading_policy 8
 w /sys/kernel/fpsgo/fstb/adopt_low_fps 0
 w /sys/kernel/fpsgo/fstb/margin_mode_gpu 1
 
@@ -125,7 +140,7 @@ w /sys/module/ged/parameters/ged_boost_enable 1
 w /sys/module/ged/parameters/enable_gpu_boost 1
 w /sys/module/ged/parameters/gpu_dvfs_enable 1
 w /sys/module/ged/parameters/ged_smart_boost 1
-w /sys/module/ged/parameters/g_fb_dvfs_threshold 60
+w /sys/module/ged/parameters/g_fb_dvfs_threshold 58
 
 # ==============================================================================
 # 6. F2FS / UFS / VM — 6GB ZERO-ALLOCSTALL WATERMARKS (NO KSWAPD0 SPIN)
@@ -243,24 +258,28 @@ if [ -f /data/adb/tune/webui.conf ]; then
     . /data/adb/tune/webui.conf
     case "$PROFILE" in
         battery)
-            # Zero-jitter max-battery: 1ms ramp, 16ms decay (1.92 frames @ 120Hz), unlocked race-to-idle A55
+            # Max SoT, zero static floor: 1.0ms ramp, 16ms decay (1.92 frames @ 120Hz)
+            enforce_zero_floors
             set_schedutil 1000 16000
-            w /proc/ppm/policy/hard_userlimit_max_cpu_freq "0 -1"
             w /sys/module/ged/parameters/g_fb_dvfs_threshold 64
             w /sys/kernel/fpsgo/fbt/light_loading_policy 15
-            echo "OK   battery profile: unlocked A55 race-to-idle, 16ms decay, GPU thr=64, LLP=15" >> "$LOG"
+            echo "OK   battery profile: zero-floor, 1.0ms/16ms, GPU thr=64, LLP=15" >> "$LOG"
             ;;
         balanced)
-            set_schedutil 1000 18000
-            w /proc/ppm/policy/hard_userlimit_max_cpu_freq "0 -1"
-            w /sys/module/ged/parameters/g_fb_dvfs_threshold 60
-            w /sys/kernel/fpsgo/fbt/light_loading_policy 10
+            # Daily sweet spot, zero static floor: 0.75ms ramp, 20ms decay (2.40 frames @ 120Hz)
+            enforce_zero_floors
+            set_schedutil 750 20000
+            w /sys/module/ged/parameters/g_fb_dvfs_threshold 58
+            w /sys/kernel/fpsgo/fbt/light_loading_policy 8
+            echo "OK   balanced profile: zero-floor, 0.75ms/20ms, GPU thr=58, LLP=8" >> "$LOG"
             ;;
         snappy)
+            # Peak 120Hz responsiveness, STILL zero static floor: 0.5ms ramp, 25ms decay (3.00 frames @ 120Hz)
+            enforce_zero_floors
             set_schedutil 500 25000
-            w /proc/ppm/policy/hard_userlimit_max_cpu_freq "0 -1"
-            w /sys/module/ged/parameters/g_fb_dvfs_threshold 55
+            w /sys/module/ged/parameters/g_fb_dvfs_threshold 52
             w /sys/kernel/fpsgo/fbt/light_loading_policy 0
+            echo "OK   snappy profile: zero-floor, 0.5ms/25ms, GPU thr=52, LLP=0" >> "$LOG"
             ;;
     esac
     if [ "$THERMAL_LOCK" = "0" ]; then

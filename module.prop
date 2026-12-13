@@ -1,7 +1,7 @@
 id=ruby_ultra_tune
 name=Ruby Ultra Tune
-version=v3.1.2
-versionCode=37
+version=v3.1.3
+versionCode=38
 author=Arvind Ji
-description=Zero-daemon 120Hz smoothness & mathematical-limit battery engine: GMS Phenotype device_config persistent lock (5m Deep Doze + 32 cached cap), Doze bloat whitelist purge, zero-allocstall 6GB VM watermarks, unlocked race-to-idle A55 + 16ms schedutil lock, smooth GED GPU scaling, trimmed powerscntbl, and WebUI for Redmi Note 12 Pro 5G (MT6877).
+description=Zero-daemon 120Hz smoothness & mathematical-limit battery engine: Universal Zero-Floor Guard across Battery/Balanced/Snappy (500/650/385 MHz idle in ALL modes), GMS Phenotype device_config persistent lock (5m Deep Doze + 32 cached cap), Doze bloat whitelist purge, zero-allocstall 6GB VM watermarks, and WebUI for Redmi Note 12 Pro 5G (MT6877).
 updateJson=https://raw.githubusercontent.com/official-Arvind/ruby-ultra-tune/main/update.json

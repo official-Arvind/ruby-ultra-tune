@@ -1,3 +1,8 @@
+## v3.1.3 (versionCode 38) - 2026-12-13
+- **Universal Zero-Floor Guarantee (`enforce_zero_floors`):** Every profile (`battery`, `balanced`, `snappy`) explicitly resets and locks out static CPU/GPU floors (`hard_userlimit_min_cpu_freq` `-1/-1` = `500/650 MHz`, `gpu_cust_boost_freq=0` = `385 MHz`, `schedtune.boost=0`, `perfserv_ta_boost=0`) both on boot and on live WebUI switches — guaranteeing zero idle battery tax in ANY mode and wiping any stale MIUI boost floors.
+- **Recalibrated `balanced` & `snappy` Profiles:** Distinct zero-floor tuning — `battery` (`1.00ms/16ms`, GPU `thr=64`, `LLP=15`), `balanced` (`0.75ms/20ms`, GPU `thr=58`, `LLP=8`), `snappy` (`0.50ms/25ms`, GPU `thr=52`, `LLP=0`).
+- **WebUI `toggleGed()` Fix:** Respects the active profile's GPU DVFS threshold (`64`/`58`/`52`) instead of hardcoding `64`.
+
 ## v3.1.2 (versionCode 37) - 2026-12-13
 - **Fix GMS Phenotype `device_config` Reset:** Persistently lock `device_config` (`set_sync_disabled_for_tests persistent`) after writing `device_idle` (5m Deep Doze), `max_cached_processes=32`, and `max_phantom_processes` so Google Play Services can never silently revert them back to stock HyperOS (`64.5m` Doze / `1000` cached apps).
 - **Automatic Doze Whitelist Bloat Purge:** Strips MIUI ad/telemetry/bloat packages (`miui.msa.global`, `miui.analytics`, `xiaomi.mipicks`, `miui.player`, `xiaomi.discover`, `xiaomi.aicr`) from the Deep Doze whitelist on boot.
