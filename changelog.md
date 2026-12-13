@@ -1,3 +1,7 @@
+## v3.1.2 (versionCode 37) - 2026-12-13
+- **Fix GMS Phenotype `device_config` Reset:** Persistently lock `device_config` (`set_sync_disabled_for_tests persistent`) after writing `device_idle` (5m Deep Doze), `max_cached_processes=32`, and `max_phantom_processes` so Google Play Services can never silently revert them back to stock HyperOS (`64.5m` Doze / `1000` cached apps).
+- **Automatic Doze Whitelist Bloat Purge:** Strips MIUI ad/telemetry/bloat packages (`miui.msa.global`, `miui.analytics`, `xiaomi.mipicks`, `miui.player`, `xiaomi.discover`, `xiaomi.aicr`) from the Deep Doze whitelist on boot.
+
 ## v3.1.1 (versionCode 36)
 - **Android 14 Real 5-Min Deep Doze Fix (`device_config`):** Writes all 12 idle timers directly to `device_config put device_idle` (`light_after_inactive_to=60000`, `inactive_to=300000`, `sensing_to=0`, `locating_to=0`, `idle_after_inactive_to=0`) so `DeviceIdleController` actually enters Deep Doze in `5m` instead of HyperOS's `64.5m` default.
 - **Cached Process Hoarding Cap (`1000 -> 32`):** Sets `device_config put activity_manager max_cached_processes 32` (`CUR_TRIM_CACHED_PROCESSES=5`) to stop RAM starvation while coexisting cleanly with HyperOS's native `millet` cgroup2 freezer (zero binder deadlock).

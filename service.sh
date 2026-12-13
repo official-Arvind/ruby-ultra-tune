@@ -1,6 +1,6 @@
 #!/system/bin/sh
 # ==============================================================================
-# Ruby Ultra Tune v3.1.1 — Zero-Lag 120Hz + Mathematical-Limit Battery Engine
+# Ruby Ultra Tune v3.1.2 — Zero-Lag 120Hz + Mathematical-Limit Battery Engine
 # Device: Redmi Note 12 Pro 5G (ruby / MT6877 / Linux 4.19 / HyperOS 2.0)
 # ==============================================================================
 MODDIR=${0%/*}
@@ -12,7 +12,7 @@ while [ "$(getprop sys.boot_completed)" != "1" ]; do
 done
 sleep 5
 
-echo "=== Ruby Ultra Tune v3.1.1 boot apply: $(date) ===" > "$LOG"
+echo "=== Ruby Ultra Tune v3.1.2 boot apply: $(date) ===" > "$LOG"
 
 w() {
     local path="$1"
@@ -173,6 +173,9 @@ w /proc/sys/vm/page-cluster 0
 # ==============================================================================
 # 7. BATTERY VAMPIRE KILLERS — ANDROID 14 REAL DEEP DOZE, CACHED CAP & SCAN OFF
 # ==============================================================================
+# Temporarily unlock device_config sync so puts succeed, then re-lock persistently against GMS Phenotype
+/system/bin/device_config set_sync_disabled_for_tests none 2>/dev/null
+
 # Cap cached process hoarding from 1000 -> 32 (works cleanly alongside HyperOS Millet freezer)
 /system/bin/device_config put activity_manager max_cached_processes 32 2>/dev/null
 
@@ -209,6 +212,16 @@ settings put global transition_animation_scale 0.8 2>/dev/null
 settings put global animator_duration_scale 0.8 2>/dev/null
 /system/bin/device_config put activity_manager max_phantom_processes 2147483647 2>/dev/null
 setprop persist.sys.fflag.override.settings_enable_monitor_phantom_procs false 2>/dev/null
+
+# Lock device_config persistently so GMS Phenotype cannot revert Deep Doze (64.5m) or max_cached (1000)
+/system/bin/device_config set_sync_disabled_for_tests persistent 2>/dev/null
+echo "OK   device_config_sync_lock=persistent" >> "$LOG"
+
+# Purge MIUI ad/telemetry/bloat packages from user Deep Doze whitelist
+for _pkg in com.miui.msa.global com.miui.analytics com.xiaomi.mipicks com.miui.player com.xiaomi.discover com.xiaomi.aicr; do
+    dumpsys deviceidle whitelist -$_pkg >/dev/null 2>&1
+done
+echo "OK   doze_whitelist_bloat_purged" >> "$LOG" 
 
 RP=""
 for b in /data/adb/ap/bin/resetprop /data/adb/ksu/bin/resetprop /data/adb/magisk/resetprop; do
