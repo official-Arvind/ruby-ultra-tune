@@ -1,4 +1,4 @@
-# Ruby Ultra Tune — v3.2.0
+# Ruby Ultra Tune — v3.3.0
 
 Zero-daemon, demand-driven 120Hz smoothness & mathematical-limit battery engine for **Xiaomi Redmi Note 12 Pro 5G (`ruby` / MT6877 Dimensity 1080 / HyperOS 2.0 / Android 14)**.
 
@@ -18,7 +18,7 @@ Unlike generic performance modules that pin high minimum CPU/GPU clocks and cook
 | **CPU Min / Max (A55 · A78)** | `500–2000` · `650–2600 MHz` | `500–2000` · `650–2600 MHz` | `500–2000` · `650–2600 MHz` |
 | **GPU Min Floor (`gpu_cust_boost_freq`)** | `0` (`385 MHz` idle) | `0` (`385 MHz` idle) | `0` (`385 MHz` idle) |
 | **`schedutil` Ramp Up / Decay** | `1.00 ms` / `16 ms` | `0.75 ms` / `20 ms` | `0.50 ms` / `25 ms` |
-| **GED GPU Ramp (`g_fb_dvfs_threshold`)** | `64` | `58` | `52` |
+| **GED GPU Ramp (`g_fb_dvfs_threshold`)** | `60` | `55` | `52` |
 | **FPSGO `light_loading_policy`** | `15%` | `8%` | `0%` |
 | **FPSGO CPU/GPU Rescue Debounce** | `9` frames (`75 ms`) | `7` frames (`58 ms`) | `5` frames (`41 ms`) |
 | **CFS Granularity (`min` / `wakeup`)** | `1.5 ms` / `1.2 ms` | `1.5 ms` / `1.0 ms` | `1.0 ms` / `0.6 ms` |
@@ -32,7 +32,7 @@ Unlike generic performance modules that pin high minimum CPU/GPU clocks and cook
 - **Native Zero-Port WebUI:** Live profile switching (`Battery` / `Balanced` / `Snappy`), telemetry dashboard, and one-tap Safe AOT compilation inside KernelSU, APatch, or MMRL.
 
 ## Verification Log
-After boot or live re-apply, check `/data/adb/tune/boot_verify.log` — every tuned node logs `OK`, `FAIL`, or `MISS` explicitly (`111 OK / 0 FAIL / 0 MISS` on `ruby` HyperOS 2.0).
+After boot or live re-apply, check `/data/adb/tune/boot_verify.log` — every tuned node logs `OK`, `FAIL`, or `MISS` explicitly (`107 OK / 0 FAIL / 0 MISS` on `ruby` HyperOS 2.0).
 
 ## License
 **Personal Use Only — No Redistribution — Attribution Required** (`Copyright (c) 2026 Arvind Ji`).

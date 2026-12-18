@@ -1,6 +1,6 @@
 #!/system/bin/sh
 # ==============================================================================
-# Ruby Ultra Tune v3.2.0 — Zero-Lag 120Hz + Mathematical-Limit Battery Engine
+# Ruby Ultra Tune v3.3.0 — Zero-Lag 120Hz + Mathematical-Limit Battery Engine
 # Device: Redmi Note 12 Pro 5G (ruby / MT6877 / Linux 4.19 / HyperOS 2.0)
 # License: Personal Use Only — No Redistribution — Attribution Required
 # ==============================================================================
@@ -17,7 +17,7 @@ if [ "$1" != "--now" ]; then
     sleep 5
 fi
 
-echo "=== Ruby Ultra Tune v3.2.0 apply: $(date) ===" > "$LOG"
+echo "=== Ruby Ultra Tune v3.3.0 apply: $(date) ===" > "$LOG"
 
 # Load persisted WebUI config once up front (safe defaults for fresh installs)
 PROFILE="balanced"
@@ -159,7 +159,7 @@ enforce_zero_floors
 case "$PROFILE" in
     battery)
         set_schedutil 1000 16000
-        GPU_THR=64
+        GPU_THR=60
         w /sys/kernel/fpsgo/fbt/light_loading_policy 15
         w /sys/kernel/fpsgo/fstb/margin_mode_dbnc_a 9
         w /sys/kernel/fpsgo/fstb/margin_mode_gpu_dbnc_a 9
@@ -180,7 +180,7 @@ case "$PROFILE" in
     *)
         PROFILE="balanced"
         set_schedutil 750 20000
-        GPU_THR=58
+        GPU_THR=55
         w /sys/kernel/fpsgo/fbt/light_loading_policy 8
         w /sys/kernel/fpsgo/fstb/margin_mode_dbnc_a 7
         w /sys/kernel/fpsgo/fstb/margin_mode_gpu_dbnc_a 7
@@ -222,13 +222,13 @@ for f in /sys/fs/f2fs/dm-*; do
     fi
 done
 
-w /proc/sys/vm/swappiness 70
-w /proc/sys/vm/vfs_cache_pressure 85
+w /proc/sys/vm/swappiness 60
+w /proc/sys/vm/vfs_cache_pressure 80
 w /proc/sys/vm/dirty_background_ratio 3
 w /proc/sys/vm/dirty_ratio 10
 w /proc/sys/vm/dirty_writeback_centisecs 200
 w /proc/sys/vm/dirty_expire_centisecs 500
-w /proc/sys/vm/watermark_scale_factor 70
+w /proc/sys/vm/watermark_scale_factor 100
 w /proc/sys/vm/extra_free_kbytes 36864
 w /proc/sys/vm/stat_interval 15
 w /proc/sys/vm/page-cluster 0
@@ -237,7 +237,7 @@ w /proc/sys/vm/page-cluster 0
 # 7. BATTERY VAMPIRE KILLERS — ANDROID 14 PERSISTENT 5m DEEP DOZE & CACHED CAP
 # ==============================================================================
 /system/bin/device_config set_sync_disabled_for_tests none 2>/dev/null
-/system/bin/device_config put activity_manager max_cached_processes 32 2>/dev/null
+/system/bin/device_config put activity_manager max_cached_processes 24 2>/dev/null
 
 settings put global wifi_scan_always_enabled 0 2>/dev/null
 settings put global ble_scan_always_enabled 0 2>/dev/null
@@ -255,7 +255,7 @@ settings put global ble_scan_always_enabled 0 2>/dev/null
 /system/bin/device_config put device_idle idle_to 1800000 2>/dev/null
 /system/bin/device_config put device_idle max_idle_to 21600000 2>/dev/null
 settings put global device_idle_constants "light_after_inactive_to=60000,light_pre_idle_to=60000,light_idle_to=300000,inactive_to=300000,sensing_to=0,locating_to=0,location_accuracy=20.0,motion_inactive_to=300000,idle_after_inactive_to=0,idle_pending_to=60000,max_idle_pending_to=120000,idle_to=1800000,max_idle_to=21600000" 2>/dev/null
-echo "OK   max_cached=32 wifi/ble_always_scan=0 device_config_deep_doze=5m" >> "$LOG"
+echo "OK   max_cached=24 wifi/ble_always_scan=0 device_config_deep_doze=5m" >> "$LOG"
 
 # ==============================================================================
 # 8. NETWORK, UI, PHANTOM LOCK, DOZE BLOAT PURGE & LOGD SILENCING
@@ -280,10 +280,24 @@ else
 fi
 
 # Purge MIUI ad/telemetry/bloat packages from user Deep Doze whitelist
-for _pkg in com.miui.msa.global com.miui.analytics com.xiaomi.mipicks com.miui.player com.xiaomi.discover com.xiaomi.aicr; do
+for _pkg in com.miui.msa.global com.miui.analytics com.xiaomi.mipicks com.miui.player com.xiaomi.discover com.xiaomi.aicr com.miui.misightservice com.miui.guardprovider com.xiaomi.mirror com.jio.myjio; do
     dumpsys deviceidle whitelist -$_pkg >/dev/null 2>&1
 done
 echo "OK   doze_whitelist_bloat_purged" >> "$LOG"
+
+# Re-enforce background restrictions on telemetry/clickstream bloat (HyperOS resets appops daily)
+_bg_cnt=0
+for _pkg in com.jio.myjio com.miui.misightservice com.miui.guardprovider com.xiaomi.aicr com.xiaomi.mirror com.google.android.apps.photos; do
+    if pm list packages -e 2>/dev/null | grep -qx "package:$_pkg"; then
+        cmd appops set "$_pkg" RUN_ANY_IN_BACKGROUND ignore >/dev/null 2>&1
+        am set-standby-bucket "$_pkg" restricted >/dev/null 2>&1
+        _bg_cnt=$((_bg_cnt + 1))
+    fi
+done
+if pm list packages -d 2>/dev/null | grep -qx "package:com.miui.daemon"; then
+    am force-stop com.miui.daemon >/dev/null 2>&1
+fi
+echo "OK   bg_bloat_restricted=$_bg_cnt (appops+standby_bucket)" >> "$LOG"
 
 RP=""
 for b in /data/adb/ap/bin/resetprop /data/adb/ksu/bin/resetprop /data/adb/magisk/resetprop; do
@@ -295,7 +309,18 @@ if [ -n "$RP" ]; then
     "$RP" log.tag.gralloc4 S 2>/dev/null
     "$RP" log.tag.VibratorManagerServiceImpl S 2>/dev/null
     "$RP" log.tag.MBrainLocalService S 2>/dev/null
-    echo "OK   resetprop dex2oat-threads=4 bg=2 + logd silencers" >> "$LOG"
+    "$RP" log.tag.AutofillManager E 2>/dev/null
+    "$RP" log.tag.MiuiTelephonyDFS E 2>/dev/null
+    "$RP" log.tag.skia E 2>/dev/null
+    "$RP" log.tag.backgroundBlur E 2>/dev/null
+    "$RP" log.tag.libPerfCtl E 2>/dev/null
+    "$RP" log.tag.MIUIInput E 2>/dev/null
+    "$RP" log.tag.GreezeManager E 2>/dev/null
+    "$RP" log.tag.BufferQueueProducer E 2>/dev/null
+    "$RP" log.tag.libPowerHal E 2>/dev/null
+    "$RP" log.tag.mtkpower@impl E 2>/dev/null
+    "$RP" log.tag.misight S 2>/dev/null
+    echo "OK   resetprop dex2oat-threads=4 bg=2 + 14 hot-path logd silencers" >> "$LOG"
 fi
 
 exit 0
