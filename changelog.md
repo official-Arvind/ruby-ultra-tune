@@ -1,4 +1,11 @@
 ## v3.3.0 (versionCode 41) — 2026-12-18
+
+## v3.3.1 (versionCode 42) — 2026-12-20
+Targeted follow-up from the 48-hour post-`v3.3.0` deep forensic audit:
+- **Fixed `persist.log.tag.*` PowerHAL Silencer Override:** HyperOS sets `persist.log.tag.libPowerHal=I`, `mtkpower_client=I`, `mtkpower@impl=I`, `BufferQueueProducer=I`, `SurfaceControl=I`, `GraphicBuffer=I`, and `misight=D`, which take precedence over `log.tag.*` in Android `liblog` (causing 1,138+ PowerHAL spam lines per 5,000 logcat lines). Now overrides `persist.log.tag.*` directly in both `system.prop` and `service.sh` (24 silencers total).
+- **Disabled Xiaomi FastConnect Background BLE Scanner:** Sets `fast_connect_ble_scan_mode=0` and `is_fastconnect_scan_enable=0` on boot (normal Bluetooth/earbuds pairing & audio unaffected).
+- **Expanded Persistent Background-Bloat Restrictions:** Added `com.dubox.drive` (TeraBox — caught holding sensors 2h 41m in background) and `com.android.soundrecorder` (Xiaomi Cloud sync wakelocks) to `RUN_ANY_IN_BACKGROUND ignore` + `standby-bucket restricted`, and placed `com.truecaller` into `standby-bucket rare` (keeping live caller-ID intact).
+
 Full-device 5-day telemetry & log forensic audit (`dumpsys batterystats`, `gfxinfo` across 144,920 SystemUI/Launcher frames, `vmstat`/PSI, `alarm`, `logcat`, `dmesg`) targeting real 120Hz micro-jank, 6GB RAM page-fault churn, and HyperOS background bloat resets:
 - **SystemUI & Launcher 120Hz GPU Ramp Tuning (Zero Idle Floor Preserved):** Lowered `g_fb_dvfs_threshold` from `64 → 60` (`battery`) and `58 → 55` (`balanced`) while keeping `385 MHz` idle floor locked in all modes, directly targeting SystemUI slow GPU draw commands (`10.5%` jank / `6,694` slow GPU draws caught in 5-day `gfxinfo`).
 - **6GB RAM Anti-Allocstall & Anti-ZRAM-Churn VM Tuning:** Tuned `vm.swappiness` `70 → 60`, `vm.vfs_cache_pressure` `85 → 80`, `vm.watermark_scale_factor` `70 → 100`, and `max_cached_processes` `32 → 24` to slash `allocstall_normal` (`35,827`) and major page faults (`40.4M`) without starving multitasking.

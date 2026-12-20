@@ -1,4 +1,4 @@
-# Ruby Ultra Tune — v3.3.0
+# Ruby Ultra Tune — v3.3.1
 
 Zero-daemon, demand-driven 120Hz smoothness & mathematical-limit battery engine for **Xiaomi Redmi Note 12 Pro 5G (`ruby` / MT6877 Dimensity 1080 / HyperOS 2.0 / Android 14)**.
 
@@ -32,7 +32,7 @@ Unlike generic performance modules that pin high minimum CPU/GPU clocks and cook
 - **Native Zero-Port WebUI:** Live profile switching (`Battery` / `Balanced` / `Snappy`), telemetry dashboard, and one-tap Safe AOT compilation inside KernelSU, APatch, or MMRL.
 
 ## Verification Log
-After boot or live re-apply, check `/data/adb/tune/boot_verify.log` — every tuned node logs `OK`, `FAIL`, or `MISS` explicitly (`107 OK / 0 FAIL / 0 MISS` on `ruby` HyperOS 2.0).
+After boot or live re-apply, check `/data/adb/tune/boot_verify.log` — every tuned node logs `OK`, `FAIL`, or `MISS` explicitly (`111 OK / 0 FAIL / 0 MISS` on `ruby` HyperOS 2.0).
 
 ## License
 **Personal Use Only — No Redistribution — Attribution Required** (`Copyright (c) 2026 Arvind Ji`).

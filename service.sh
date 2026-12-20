@@ -1,6 +1,6 @@
 #!/system/bin/sh
 # ==============================================================================
-# Ruby Ultra Tune v3.3.0 — Zero-Lag 120Hz + Mathematical-Limit Battery Engine
+# Ruby Ultra Tune v3.3.1 — Zero-Lag 120Hz + Mathematical-Limit Battery Engine
 # Device: Redmi Note 12 Pro 5G (ruby / MT6877 / Linux 4.19 / HyperOS 2.0)
 # License: Personal Use Only — No Redistribution — Attribution Required
 # ==============================================================================
@@ -17,7 +17,7 @@ if [ "$1" != "--now" ]; then
     sleep 5
 fi
 
-echo "=== Ruby Ultra Tune v3.3.0 apply: $(date) ===" > "$LOG"
+echo "=== Ruby Ultra Tune v3.3.1 apply: $(date) ===" > "$LOG"
 
 # Load persisted WebUI config once up front (safe defaults for fresh installs)
 PROFILE="balanced"
@@ -241,6 +241,8 @@ w /proc/sys/vm/page-cluster 0
 
 settings put global wifi_scan_always_enabled 0 2>/dev/null
 settings put global ble_scan_always_enabled 0 2>/dev/null
+settings put global fast_connect_ble_scan_mode 0 2>/dev/null
+settings put global is_fastconnect_scan_enable 0 2>/dev/null
 
 /system/bin/device_config put device_idle light_after_inactive_to 60000 2>/dev/null
 /system/bin/device_config put device_idle light_pre_idle_to 60000 2>/dev/null
@@ -255,7 +257,7 @@ settings put global ble_scan_always_enabled 0 2>/dev/null
 /system/bin/device_config put device_idle idle_to 1800000 2>/dev/null
 /system/bin/device_config put device_idle max_idle_to 21600000 2>/dev/null
 settings put global device_idle_constants "light_after_inactive_to=60000,light_pre_idle_to=60000,light_idle_to=300000,inactive_to=300000,sensing_to=0,locating_to=0,location_accuracy=20.0,motion_inactive_to=300000,idle_after_inactive_to=0,idle_pending_to=60000,max_idle_pending_to=120000,idle_to=1800000,max_idle_to=21600000" 2>/dev/null
-echo "OK   max_cached=24 wifi/ble_always_scan=0 device_config_deep_doze=5m" >> "$LOG"
+echo "OK   max_cached=24 wifi/ble/fastconnect_scan=0 device_config_deep_doze=5m" >> "$LOG"
 
 # ==============================================================================
 # 8. NETWORK, UI, PHANTOM LOCK, DOZE BLOAT PURGE & LOGD SILENCING
@@ -285,15 +287,20 @@ for _pkg in com.miui.msa.global com.miui.analytics com.xiaomi.mipicks com.miui.p
 done
 echo "OK   doze_whitelist_bloat_purged" >> "$LOG"
 
-# Re-enforce background restrictions on telemetry/clickstream bloat (HyperOS resets appops daily)
+# Re-enforce background restrictions on telemetry/clickstream/sync bloat (HyperOS resets appops daily)
 _bg_cnt=0
-for _pkg in com.jio.myjio com.miui.misightservice com.miui.guardprovider com.xiaomi.aicr com.xiaomi.mirror com.google.android.apps.photos; do
+for _pkg in com.jio.myjio com.miui.misightservice com.miui.guardprovider com.xiaomi.aicr com.xiaomi.mirror com.google.android.apps.photos com.dubox.drive com.android.soundrecorder; do
     if pm list packages -e 2>/dev/null | grep -qx "package:$_pkg"; then
         cmd appops set "$_pkg" RUN_ANY_IN_BACKGROUND ignore >/dev/null 2>&1
         am set-standby-bucket "$_pkg" restricted >/dev/null 2>&1
         _bg_cnt=$((_bg_cnt + 1))
     fi
 done
+# Keep Truecaller live caller-ID functional while curbing idle background churn
+if pm list packages -e 2>/dev/null | grep -qx "package:com.truecaller"; then
+    am set-standby-bucket com.truecaller rare >/dev/null 2>&1
+    _bg_cnt=$((_bg_cnt + 1))
+fi
 if pm list packages -d 2>/dev/null | grep -qx "package:com.miui.daemon"; then
     am force-stop com.miui.daemon >/dev/null 2>&1
 fi
@@ -316,11 +323,21 @@ if [ -n "$RP" ]; then
     "$RP" log.tag.libPerfCtl E 2>/dev/null
     "$RP" log.tag.MIUIInput E 2>/dev/null
     "$RP" log.tag.GreezeManager E 2>/dev/null
-    "$RP" log.tag.BufferQueueProducer E 2>/dev/null
-    "$RP" log.tag.libPowerHal E 2>/dev/null
-    "$RP" log.tag.mtkpower@impl E 2>/dev/null
-    "$RP" log.tag.misight S 2>/dev/null
-    echo "OK   resetprop dex2oat-threads=4 bg=2 + 14 hot-path logd silencers" >> "$LOG"
+    "$RP" log.tag.PerfMTKStubImpl E 2>/dev/null
+    "$RP" log.tag.GestureStubView_Right E 2>/dev/null
+    "$RP" log.tag.whetstone.activity E 2>/dev/null
+    "$RP" log.tag.BufferQueueDebug S 2>/dev/null
+    "$RP" persist.log.tag.libPowerHal S 2>/dev/null
+    "$RP" persist.log.tag.mtkpower_client S 2>/dev/null
+    "$RP" persist.log.tag.mtkpower@impl S 2>/dev/null
+    "$RP" persist.log.tag.misight S 2>/dev/null
+    "$RP" persist.log.tag.BufferQueueProducer E 2>/dev/null
+    "$RP" persist.log.tag.BufferQueueDump E 2>/dev/null
+    "$RP" persist.log.tag.GraphicBuffer E 2>/dev/null
+    "$RP" persist.log.tag.SurfaceControl E 2>/dev/null
+    "$RP" persist.log.tag.PowerHalMgrImpl E 2>/dev/null
+    "$RP" persist.log.tag.PowerHalMgrServiceImpl E 2>/dev/null
+    echo "OK   resetprop dex2oat-threads=4 bg=2 + 24 hot-path & persist logd silencers" >> "$LOG"
 fi
 
 exit 0

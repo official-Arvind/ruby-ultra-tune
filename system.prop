@@ -1,4 +1,4 @@
-# Ruby Ultra Tune v3.3.0 — ART / Installd Deadlock Fix & Hot-Path Logd Silencing
+# Ruby Ultra Tune v3.3.1 — ART / Installd Deadlock Fix & Hot-Path + Persist Logd Silencing
 # (Zero display/DRM properties — prevents GPU OOM and pipeline corruption)
 dalvik.vm.dex2oat-threads=4
 persist.dalvik.vm.dex2oat-threads=4
@@ -11,7 +11,7 @@ dalvik.vm.usap_pool_enabled=true
 log.tag.gralloc4=S
 log.tag.VibratorManagerServiceImpl=S
 log.tag.MBrainLocalService=S
-log.tag.misight=S
+log.tag.BufferQueueDebug=S
 log.tag.AutofillManager=E
 log.tag.MiuiTelephonyDFS=E
 log.tag.skia=E
@@ -19,6 +19,16 @@ log.tag.backgroundBlur=E
 log.tag.libPerfCtl=E
 log.tag.MIUIInput=E
 log.tag.GreezeManager=E
-log.tag.BufferQueueProducer=E
-log.tag.libPowerHal=E
-log.tag.mtkpower@impl=E
+log.tag.PerfMTKStubImpl=E
+log.tag.GestureStubView_Right=E
+log.tag.whetstone.activity=E
+persist.log.tag.libPowerHal=S
+persist.log.tag.mtkpower_client=S
+persist.log.tag.mtkpower@impl=S
+persist.log.tag.misight=S
+persist.log.tag.BufferQueueProducer=E
+persist.log.tag.BufferQueueDump=E
+persist.log.tag.GraphicBuffer=E
+persist.log.tag.SurfaceControl=E
+persist.log.tag.PowerHalMgrImpl=E
+persist.log.tag.PowerHalMgrServiceImpl=E
