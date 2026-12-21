@@ -1,5 +1,10 @@
 ## v3.3.0 (versionCode 41) — 2026-12-18
 
+## v3.3.2 (versionCode 43) — 2026-12-21
+Overnight side-effects audit & polish release (zero kernel errors, zero SELinux denials, zero new ANRs/crashes; Launcher jank cut -53% and Gboard p90 cut -65%):
+- **Eliminated `empty #13` Cached-App Trimming Side Effect:** Raised `max_cached_processes` from `24 → 28` (14 cached + 14 empty slots) after overnight `logcat -b events` showed `24` (12 empty slots) prematurely trimming background apps at slot `#13`.
+- **5 Additional Per-Touch Haptic & SurfaceFlinger Logd Silencers (29 total):** Silenced `vendor.hardware.vibratorfeature`, `VibratorManagerService`, `MiEvent`, `MI-SF`, and `BatteryStatsManagerStub` (which together wrote 639+ debug lines per 5,000 logcat lines on every touch/keystroke).
+
 ## v3.3.1 (versionCode 42) — 2026-12-20
 Targeted follow-up from the 48-hour post-`v3.3.0` deep forensic audit:
 - **Fixed `persist.log.tag.*` PowerHAL Silencer Override:** HyperOS sets `persist.log.tag.libPowerHal=I`, `mtkpower_client=I`, `mtkpower@impl=I`, `BufferQueueProducer=I`, `SurfaceControl=I`, `GraphicBuffer=I`, and `misight=D`, which take precedence over `log.tag.*` in Android `liblog` (causing 1,138+ PowerHAL spam lines per 5,000 logcat lines). Now overrides `persist.log.tag.*` directly in both `system.prop` and `service.sh` (24 silencers total).

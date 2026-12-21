@@ -1,4 +1,4 @@
-# Ruby Ultra Tune v3.3.1 — ART / Installd Deadlock Fix & Hot-Path + Persist Logd Silencing
+# Ruby Ultra Tune v3.3.2 — ART / Installd Deadlock Fix & 29 Hot-Path + Persist Logd Silencers
 # (Zero display/DRM properties — prevents GPU OOM and pipeline corruption)
 dalvik.vm.dex2oat-threads=4
 persist.dalvik.vm.dex2oat-threads=4
@@ -22,6 +22,11 @@ log.tag.GreezeManager=E
 log.tag.PerfMTKStubImpl=E
 log.tag.GestureStubView_Right=E
 log.tag.whetstone.activity=E
+log.tag.vendor.hardware.vibratorfeature=E
+log.tag.VibratorManagerService=E
+log.tag.MiEvent=E
+log.tag.MI-SF=E
+log.tag.BatteryStatsManagerStub=E
 persist.log.tag.libPowerHal=S
 persist.log.tag.mtkpower_client=S
 persist.log.tag.mtkpower@impl=S

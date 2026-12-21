@@ -1,4 +1,4 @@
-# Ruby Ultra Tune — v3.3.1
+# Ruby Ultra Tune — v3.3.2
 
 Zero-daemon, demand-driven 120Hz smoothness & mathematical-limit battery engine for **Xiaomi Redmi Note 12 Pro 5G (`ruby` / MT6877 Dimensity 1080 / HyperOS 2.0 / Android 14)**.
 

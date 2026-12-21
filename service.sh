@@ -1,6 +1,6 @@
 #!/system/bin/sh
 # ==============================================================================
-# Ruby Ultra Tune v3.3.1 — Zero-Lag 120Hz + Mathematical-Limit Battery Engine
+# Ruby Ultra Tune v3.3.2 — Zero-Lag 120Hz + Mathematical-Limit Battery Engine
 # Device: Redmi Note 12 Pro 5G (ruby / MT6877 / Linux 4.19 / HyperOS 2.0)
 # License: Personal Use Only — No Redistribution — Attribution Required
 # ==============================================================================
@@ -17,7 +17,7 @@ if [ "$1" != "--now" ]; then
     sleep 5
 fi
 
-echo "=== Ruby Ultra Tune v3.3.1 apply: $(date) ===" > "$LOG"
+echo "=== Ruby Ultra Tune v3.3.2 apply: $(date) ===" > "$LOG"
 
 # Load persisted WebUI config once up front (safe defaults for fresh installs)
 PROFILE="balanced"
@@ -237,7 +237,7 @@ w /proc/sys/vm/page-cluster 0
 # 7. BATTERY VAMPIRE KILLERS — ANDROID 14 PERSISTENT 5m DEEP DOZE & CACHED CAP
 # ==============================================================================
 /system/bin/device_config set_sync_disabled_for_tests none 2>/dev/null
-/system/bin/device_config put activity_manager max_cached_processes 24 2>/dev/null
+/system/bin/device_config put activity_manager max_cached_processes 28 2>/dev/null
 
 settings put global wifi_scan_always_enabled 0 2>/dev/null
 settings put global ble_scan_always_enabled 0 2>/dev/null
@@ -257,7 +257,7 @@ settings put global is_fastconnect_scan_enable 0 2>/dev/null
 /system/bin/device_config put device_idle idle_to 1800000 2>/dev/null
 /system/bin/device_config put device_idle max_idle_to 21600000 2>/dev/null
 settings put global device_idle_constants "light_after_inactive_to=60000,light_pre_idle_to=60000,light_idle_to=300000,inactive_to=300000,sensing_to=0,locating_to=0,location_accuracy=20.0,motion_inactive_to=300000,idle_after_inactive_to=0,idle_pending_to=60000,max_idle_pending_to=120000,idle_to=1800000,max_idle_to=21600000" 2>/dev/null
-echo "OK   max_cached=24 wifi/ble/fastconnect_scan=0 device_config_deep_doze=5m" >> "$LOG"
+echo "OK   max_cached=28 wifi/ble/fastconnect_scan=0 device_config_deep_doze=5m" >> "$LOG"
 
 # ==============================================================================
 # 8. NETWORK, UI, PHANTOM LOCK, DOZE BLOAT PURGE & LOGD SILENCING
@@ -337,7 +337,12 @@ if [ -n "$RP" ]; then
     "$RP" persist.log.tag.SurfaceControl E 2>/dev/null
     "$RP" persist.log.tag.PowerHalMgrImpl E 2>/dev/null
     "$RP" persist.log.tag.PowerHalMgrServiceImpl E 2>/dev/null
-    echo "OK   resetprop dex2oat-threads=4 bg=2 + 24 hot-path & persist logd silencers" >> "$LOG"
+    "$RP" log.tag.vendor.hardware.vibratorfeature E 2>/dev/null
+    "$RP" log.tag.VibratorManagerService E 2>/dev/null
+    "$RP" log.tag.MiEvent E 2>/dev/null
+    "$RP" log.tag.MI-SF E 2>/dev/null
+    "$RP" log.tag.BatteryStatsManagerStub E 2>/dev/null
+    echo "OK   resetprop dex2oat-threads=4 bg=2 + 29 hot-path & persist logd silencers" >> "$LOG"
 fi
 
 exit 0
