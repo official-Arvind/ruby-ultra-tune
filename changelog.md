@@ -1,5 +1,12 @@
 ## v3.3.0 (versionCode 41) — 2026-12-18
 
+## v3.3.3 (versionCode 44) — 2026-12-24
+Verified side-effects hotfix targeting 6GB RAM LMKD/empty-proc kills, USAP SELinux AVC denials, and MiCloud SoundRecorder DB locks:
+- **Eliminated `usap_pool_primary` SELinux AVC Denials:** Removed `dalvik.vm.usap_pool_enabled=true` from `system.prop` after live `dmesg`/`logcat` verified repeated `avc: denied { getopt } path="/dev/socket/usap_pool_primary"` denials across app `FinalizerDaemon` threads.
+- **Stopped `empty #15/#16` & LMKD App Evictions:** Raised `max_cached_processes` back to `32` and relaxed `vm.watermark_scale_factor` (`100 → 60`) and `vm.extra_free_kbytes` (`36864 → 24576`) so active/utility apps stop getting prematurely trimmed on 6GB RAM.
+- **Fixed `com.android.soundrecorder` `SQLITE_BUSY` Collision:** Moved `com.android.soundrecorder` from `RUN_ANY_IN_BACKGROUND ignore` to `standby-bucket rare` so MiCloud sync never hits database locks.
+- **Targeted Protection for Essential Utility Daemons Only:** Keeps `com.jigar.upipaymentalert` and `eu.hxreborn.biometricapplock` (when installed) in Doze whitelist + `active` bucket without whitelisting unnecessary apps.
+
 ## v3.3.2 (versionCode 43) — 2026-12-21
 Overnight side-effects audit & polish release (zero kernel errors, zero SELinux denials, zero new ANRs/crashes; Launcher jank cut -53% and Gboard p90 cut -65%):
 - **Eliminated `empty #13` Cached-App Trimming Side Effect:** Raised `max_cached_processes` from `24 → 28` (14 cached + 14 empty slots) after overnight `logcat -b events` showed `24` (12 empty slots) prematurely trimming background apps at slot `#13`.
